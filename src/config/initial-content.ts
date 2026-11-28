@@ -1,0 +1,457 @@
+import type { Banner, Category, ContentPage, HomeSection, PaymentMethod, RepairService } from '@/types/domain'
+
+/**
+ * Initial, editable content describing the real business structure
+ * (categories, services, homepage layout, payment methods, draft pages).
+ * It contains no fictional inventory, prices or claims. Mirrored by
+ * `supabase/migrations/0005_seed_content.sql`.
+ */
+
+const cat = (
+  id: string,
+  slug: string,
+  fr: string,
+  ar: string,
+  icon: string,
+  sortOrder: number,
+  specTemplate: Category['specTemplate'],
+  parentId: string | null = null,
+): Category => ({
+  id,
+  slug,
+  name: { fr, ar },
+  description: null,
+  parentId,
+  imageUrl: null,
+  icon,
+  sortOrder,
+  isVisible: true,
+  isArchived: false,
+  specTemplate,
+})
+
+export const INITIAL_CATEGORIES: Category[] = [
+  cat('cat-laptops', 'pc-portables', 'PC Portables', 'حواسيب محمولة', 'laptop', 10, 'computer'),
+  cat('cat-desktops', 'pc-de-bureau', 'PC de Bureau', 'حواسيب مكتبية', 'desktop', 20, 'computer'),
+  cat('cat-gaming', 'pc-gaming', 'PC Gaming', 'حواسيب الألعاب', 'gaming', 30, 'computer'),
+  cat(
+    'cat-components',
+    'composants-informatiques',
+    'Composants Informatiques',
+    'مكونات الحاسوب',
+    'components',
+    40,
+    'component',
+  ),
+  cat('cat-cpu', 'processeurs', 'Processeurs', 'المعالجات', 'cpu', 41, 'component', 'cat-components'),
+  cat(
+    'cat-gpu',
+    'cartes-graphiques',
+    'Cartes Graphiques',
+    'بطاقات الرسومات',
+    'gpu',
+    42,
+    'component',
+    'cat-components',
+  ),
+  cat(
+    'cat-motherboards',
+    'cartes-meres',
+    'Cartes Mères',
+    'اللوحات الأم',
+    'motherboard',
+    43,
+    'component',
+    'cat-components',
+  ),
+  cat('cat-ram', 'ram', 'RAM', 'ذاكرة RAM', 'ram', 44, 'component', 'cat-components'),
+  cat('cat-storage', 'ssd-hdd', 'SSD & HDD', 'أقراص SSD و HDD', 'storage', 45, 'component', 'cat-components'),
+  cat('cat-screens', 'ecrans', 'Écrans', 'الشاشات', 'monitor', 50, 'screen'),
+  cat(
+    'cat-chargers',
+    'chargeurs-adaptateurs',
+    'Chargeurs & Adaptateurs',
+    'الشواحن والمحولات',
+    'charger',
+    60,
+    'charger',
+  ),
+  cat(
+    'cat-input',
+    'claviers-souris',
+    'Claviers & Souris',
+    'لوحات المفاتيح والفئران',
+    'keyboard',
+    70,
+    'generic',
+  ),
+  cat('cat-audio', 'casques-audio', 'Casques & Audio', 'السماعات والصوت', 'audio', 80, 'generic'),
+  cat(
+    'cat-accessories',
+    'accessoires-informatiques',
+    'Accessoires Informatiques',
+    'إكسسوارات الحاسوب',
+    'accessories',
+    90,
+    'generic',
+  ),
+  cat(
+    'cat-network',
+    'reseau-connectivite',
+    'Réseau & Connectivité',
+    'الشبكات والاتصال',
+    'network',
+    100,
+    'generic',
+  ),
+  cat(
+    'cat-cameras',
+    'cameras-surveillance',
+    'Caméras de Surveillance',
+    'كاميرات المراقبة',
+    'camera',
+    110,
+    'camera',
+  ),
+  cat('cat-alarms', 'systemes-alarme', "Systèmes d'Alarme", 'أنظمة الإنذار', 'alarm', 120, 'camera'),
+  cat('cat-electric', 'electricite', 'Électricité', 'الكهرباء', 'electric', 130, 'generic'),
+  cat('cat-other', 'autres-produits', 'Autres Produits', 'منتجات أخرى', 'other', 140, 'generic'),
+]
+
+const svc = (
+  id: string,
+  slug: string,
+  kind: RepairService['kind'],
+  icon: string,
+  sortOrder: number,
+  fr: [string, string],
+  ar: [string, string],
+): RepairService => ({
+  id,
+  slug,
+  kind,
+  icon,
+  sortOrder,
+  name: { fr: fr[0], ar: ar[0] },
+  description: { fr: fr[1], ar: ar[1] },
+  imageUrl: null,
+  priceFrom: null,
+  isVisible: true,
+})
+
+export const INITIAL_SERVICES: RepairService[] = [
+  svc(
+    'svc-laptop',
+    'reparation-pc-portable',
+    'repair',
+    'laptop',
+    10,
+    [
+      'Réparation de PC portable',
+      'Panne d’alimentation, carte mère, charnières, connecteurs et autres pannes matérielles.',
+    ],
+    ['إصلاح الحاسوب المحمول', 'أعطال الطاقة واللوحة الأم والمفصلات والموصلات وغيرها.'],
+  ),
+  svc(
+    'svc-desktop',
+    'reparation-pc-bureau',
+    'repair',
+    'desktop',
+    20,
+    ['Réparation de PC de bureau', 'Remplacement d’alimentation, de composants et remise en état complète.'],
+    ['إصلاح الحاسوب المكتبي', 'استبدال مزود الطاقة والمكونات والإصلاح الشامل.'],
+  ),
+  svc(
+    'svc-gaming',
+    'reparation-pc-gaming',
+    'repair',
+    'gaming',
+    30,
+    [
+      'Réparation de PC gaming',
+      'Diagnostic des performances, refroidissement, carte graphique et stabilité.',
+    ],
+    ['إصلاح حواسيب الألعاب', 'تشخيص الأداء والتبريد وبطاقة الرسومات والاستقرار.'],
+  ),
+  svc(
+    'svc-diagnostic',
+    'diagnostic-informatique',
+    'repair',
+    'diagnostic',
+    40,
+    ['Diagnostic informatique', 'Identification précise de la panne avant toute intervention.'],
+    ['تشخيص الحاسوب', 'تحديد دقيق للعطل قبل أي تدخل.'],
+  ),
+  svc(
+    'svc-hardware',
+    'depannage-materiel',
+    'repair',
+    'troubleshoot',
+    50,
+    ['Dépannage matériel', 'Écran noir, redémarrages, surchauffe, périphériques non reconnus.'],
+    ['إصلاح الأعطال المادية', 'شاشة سوداء، إعادة التشغيل، ارتفاع الحرارة، أجهزة غير معروفة.'],
+  ),
+  svc(
+    'svc-windows',
+    'installation-windows',
+    'repair',
+    'windows',
+    60,
+    ['Installation de Windows', 'Installation propre du système, pilotes et mises à jour.'],
+    ['تثبيت ويندوز', 'تثبيت نظيف للنظام والتعريفات والتحديثات.'],
+  ),
+  svc(
+    'svc-software',
+    'installation-logiciels',
+    'repair',
+    'software',
+    70,
+    ['Installation de logiciels', 'Bureautique, outils professionnels et logiciels du quotidien.'],
+    ['تثبيت البرامج', 'برامج المكتب والأدوات المهنية والبرامج اليومية.'],
+  ),
+  svc(
+    'svc-screen',
+    'remplacement-ecran-pc-portable',
+    'repair',
+    'monitor',
+    80,
+    ['Remplacement d’écran de PC portable', 'Écran cassé, lignes, taches ou rétroéclairage défaillant.'],
+    ['استبدال شاشة الحاسوب المحمول', 'شاشة مكسورة، خطوط، بقع أو إضاءة خلفية معطلة.'],
+  ),
+  svc(
+    'svc-keyboard',
+    'remplacement-clavier',
+    'repair',
+    'keyboard',
+    90,
+    ['Remplacement de clavier', 'Touches défectueuses ou clavier endommagé par un liquide.'],
+    ['استبدال لوحة المفاتيح', 'أزرار معطلة أو لوحة متضررة بسائل.'],
+  ),
+  svc(
+    'svc-battery',
+    'remplacement-batterie',
+    'repair',
+    'battery',
+    100,
+    ['Remplacement de batterie', 'Autonomie faible, batterie gonflée ou qui ne charge plus.'],
+    ['استبدال البطارية', 'شحن ضعيف، بطارية منتفخة أو لا تشحن.'],
+  ),
+  svc(
+    'svc-upgrade',
+    'upgrade-ram-ssd',
+    'repair',
+    'ram',
+    110,
+    ['Upgrade RAM & SSD', 'Ajout de mémoire et passage au SSD pour un PC plus rapide.'],
+    ['ترقية الذاكرة و SSD', 'إضافة ذاكرة والانتقال إلى SSD لحاسوب أسرع.'],
+  ),
+  svc(
+    'svc-cleaning',
+    'nettoyage-pc',
+    'repair',
+    'cleaning',
+    120,
+    ['Nettoyage d’ordinateur', 'Dépoussiérage interne pour un meilleur refroidissement.'],
+    ['تنظيف الحاسوب', 'إزالة الغبار الداخلي لتبريد أفضل.'],
+  ),
+  svc(
+    'svc-thermal',
+    'changement-pate-thermique',
+    'repair',
+    'thermal',
+    130,
+    ['Changement de pâte thermique', 'Réduction de la température du processeur et de la carte graphique.'],
+    ['تغيير المعجون الحراري', 'خفض حرارة المعالج وبطاقة الرسومات.'],
+  ),
+  svc(
+    'svc-cctv',
+    'installation-cameras-surveillance',
+    'installation',
+    'camera',
+    140,
+    [
+      'Installation de caméras de surveillance',
+      'Étude, installation et configuration de caméras pour maisons, commerces et bureaux.',
+    ],
+    ['تركيب كاميرات المراقبة', 'دراسة وتركيب وإعداد الكاميرات للمنازل والمحلات والمكاتب.'],
+  ),
+  svc(
+    'svc-alarm',
+    'installation-systeme-alarme',
+    'installation',
+    'alarm',
+    150,
+    [
+      'Installation de systèmes d’alarme',
+      'Mise en place et configuration de systèmes d’alarme et de détection.',
+    ],
+    ['تركيب أنظمة الإنذار', 'تركيب وإعداد أنظمة الإنذار والكشف.'],
+  ),
+  svc(
+    'svc-electric',
+    'services-electricite',
+    'electrical',
+    'electric',
+    160,
+    [
+      'Services d’électricité générale',
+      'Installation et dépannage électrique pour particuliers et professionnels.',
+    ],
+    ['خدمات الكهرباء العامة', 'تركيب وإصلاح الأعطال الكهربائية للأفراد والمهنيين.'],
+  ),
+]
+
+const sec = (
+  key: HomeSection['key'],
+  sortOrder: number,
+  categorySlug: string | null = null,
+): HomeSection => ({
+  key,
+  title: null,
+  subtitle: null,
+  isVisible: true,
+  sortOrder,
+  categorySlug,
+})
+
+export const INITIAL_HOME_SECTIONS: HomeSection[] = [
+  sec('categories', 10),
+  sec('featured', 20),
+  sec('promotions', 30),
+  sec('best_sellers', 40),
+  sec('new_arrivals', 50),
+  sec('gaming', 60, 'pc-gaming'),
+  sec('repair', 70),
+  sec('laptops', 80, 'pc-portables'),
+  sec('accessories', 90, 'accessoires-informatiques'),
+  sec('surveillance', 100),
+  sec('advantages', 110),
+  sec('contact', 120),
+]
+
+export const INITIAL_PAYMENT_METHODS: PaymentMethod[] = [
+  {
+    code: 'cash_on_delivery',
+    label: { fr: 'Paiement à la livraison', ar: 'الدفع عند الاستلام' },
+    description: {
+      fr: 'Vous payez en espèces à la réception de votre commande.',
+      ar: 'تدفع نقداً عند استلام طلبك.',
+    },
+    isEnabled: true,
+    deliveryMethods: ['home_delivery'],
+    sortOrder: 10,
+  },
+  {
+    code: 'pay_in_store',
+    label: { fr: 'Paiement en magasin', ar: 'الدفع في المتجر' },
+    description: {
+      fr: 'Vous payez lors du retrait de votre commande au magasin.',
+      ar: 'تدفع عند استلام طلبك من المتجر.',
+    },
+    isEnabled: true,
+    deliveryMethods: ['store_pickup'],
+    sortOrder: 20,
+  },
+]
+
+export const INITIAL_BANNERS: Banner[] = [
+  {
+    id: 'banner-repair',
+    title: { fr: 'Votre PC est lent ou en panne ?', ar: 'حاسوبك بطيء أو معطل؟' },
+    subtitle: {
+      fr: 'Diagnostic, réparation, upgrade RAM & SSD dans notre atelier à Settat.',
+      ar: 'تشخيص وإصلاح وترقية الذاكرة و SSD في ورشتنا بسطات.',
+    },
+    ctaLabel: { fr: 'Demander un devis', ar: 'اطلب عرض سعر' },
+    ctaHref: '/devis?type=repair',
+    imageUrl: null,
+    tone: 'purple',
+    placement: 'promo',
+    isVisible: true,
+    sortOrder: 10,
+    startsAt: null,
+    endsAt: null,
+  },
+  {
+    id: 'banner-security',
+    title: { fr: 'Sécurisez votre maison ou votre commerce', ar: 'أمّن منزلك أو محلك التجاري' },
+    subtitle: {
+      fr: 'Installation de caméras de surveillance et de systèmes d’alarme.',
+      ar: 'تركيب كاميرات المراقبة وأنظمة الإنذار.',
+    },
+    ctaLabel: { fr: 'Nos solutions', ar: 'حلولنا' },
+    ctaHref: '/services/installation',
+    imageUrl: null,
+    tone: 'navy',
+    placement: 'promo',
+    isVisible: true,
+    sortOrder: 20,
+    startsAt: null,
+    endsAt: null,
+  },
+]
+
+const TODO_FR = '[À compléter par ELECTRO WADIA]'
+const TODO_AR = '[يُستكمل من طرف إلكترو وادية]'
+const now = '2026-01-01T00:00:00.000Z'
+
+const page = (
+  slug: ContentPage['slug'],
+  title: [string, string],
+  fr: string,
+  ar: string,
+  isApproved = false,
+): ContentPage => ({
+  slug,
+  title: { fr: title[0], ar: title[1] },
+  body: { fr, ar },
+  isApproved,
+  seoDescription: null,
+  updatedAt: now,
+})
+
+export const INITIAL_PAGES: ContentPage[] = [
+  page(
+    'about',
+    ['À propos d’ELECTRO WADIA', 'من نحن'],
+    `## Qui sommes-nous ?\nELECTRO WADIA est un magasin d’informatique et d’électronique situé à Al Akouas, côté Habibi, à Settat.\n\n## Nos activités\n- Vente d’ordinateurs portables, de bureau et de PC gaming\n- Composants et accessoires informatiques, chargeurs et adaptateurs\n- Réparation, maintenance et mise à niveau d’ordinateurs\n- Installation de caméras de surveillance et de systèmes d’alarme\n- Services d’électricité générale\n\n## Notre engagement\n${TODO_FR}`,
+    `## من نحن؟\nإلكترو وادية متجر للإعلاميات والإلكترونيات يقع بالأقواس، جهة حبيبي، بسطات.\n\n## أنشطتنا\n- بيع الحواسيب المحمولة والمكتبية وحواسيب الألعاب\n- مكونات وإكسسوارات الحاسوب والشواحن والمحولات\n- إصلاح وصيانة وترقية الحواسيب\n- تركيب كاميرات المراقبة وأنظمة الإنذار\n- خدمات الكهرباء العامة\n\n## التزامنا\n${TODO_AR}`,
+  ),
+  page(
+    'faq',
+    ['Questions fréquentes', 'الأسئلة الشائعة'],
+    `### Comment passer commande ?\nAjoutez vos produits au panier puis validez la commande sur le site, ou envoyez votre panier sur WhatsApp. Notre équipe vous contacte pour confirmer.\n\n### Quels sont les modes de paiement ?\nPaiement à la livraison ou paiement en magasin. Aucun paiement en ligne n’est demandé.\n\n### Puis-je retirer ma commande au magasin ?\nOui, choisissez « Retrait en magasin » lors de la commande.\n\n### Réparez-vous les ordinateurs ?\nOui : diagnostic, réparation, remplacement d’écran, de clavier ou de batterie, upgrade RAM & SSD, nettoyage. Demandez un devis depuis la page Réparation.\n\n### Quels sont les délais et frais de livraison ?\nIls dépendent de votre ville et sont affichés lors de la commande. ${TODO_FR}`,
+    `### كيف أقوم بالطلب؟\nأضف منتجاتك إلى السلة ثم أكّد الطلب على الموقع، أو أرسل سلتك عبر واتساب. يتصل بك فريقنا للتأكيد.\n\n### ما هي طرق الدفع؟\nالدفع عند الاستلام أو الدفع في المتجر. لا يُطلب أي دفع عبر الإنترنت.\n\n### هل يمكنني استلام طلبي من المتجر؟\nنعم، اختر « الاستلام من المتجر » عند الطلب.\n\n### هل تصلحون الحواسيب؟\nنعم: تشخيص، إصلاح، استبدال الشاشة أو لوحة المفاتيح أو البطارية، ترقية الذاكرة و SSD، تنظيف. اطلب عرض سعر من صفحة الإصلاح.\n\n### ما هي آجال ورسوم التوصيل؟\nتختلف حسب مدينتك وتظهر عند الطلب. ${TODO_AR}`,
+  ),
+  page(
+    'delivery',
+    ['Livraison', 'التوصيل'],
+    `## Modes de réception\n- **Livraison à domicile** : les frais dépendent de la ville et sont affichés avant la confirmation de la commande.\n- **Retrait en magasin** : à Al Akouas, côté Habibi, Settat.\n\n## Délais\n${TODO_FR}\n\n## Paiement\nPaiement à la livraison ou en magasin.`,
+    `## طرق الاستلام\n- **التوصيل إلى المنزل**: تختلف الرسوم حسب المدينة وتظهر قبل تأكيد الطلب.\n- **الاستلام من المتجر**: بالأقواس، جهة حبيبي، سطات.\n\n## الآجال\n${TODO_AR}\n\n## الدفع\nالدفع عند الاستلام أو في المتجر.`,
+  ),
+  page(
+    'privacy',
+    ['Politique de confidentialité', 'سياسة الخصوصية'],
+    `## Données collectées\nLors d’une commande ou d’une demande de devis, nous collectons uniquement les informations nécessaires : nom, téléphone, ville, adresse de livraison et remarques.\n\n## Utilisation\nCes données servent exclusivement au traitement de votre commande ou de votre demande et à vous recontacter.\n\n## Conservation et droits\n${TODO_FR} (durée de conservation, conformité à la loi 09-08 et déclaration CNDP le cas échéant, contact pour exercer vos droits).\n\n## Stockage local\nLe panier, les favoris et vos préférences (langue, thème) sont enregistrés sur votre appareil.`,
+    `## البيانات المجمعة\nعند الطلب أو طلب عرض سعر، نجمع فقط المعلومات الضرورية: الاسم، الهاتف، المدينة، عنوان التوصيل والملاحظات.\n\n## الاستعمال\nتُستعمل هذه البيانات حصرياً لمعالجة طلبك والتواصل معك.\n\n## المدة والحقوق\n${TODO_AR} (مدة الحفظ، الامتثال للقانون 09-08 والتصريح لدى اللجنة الوطنية لمراقبة حماية المعطيات عند الاقتضاء، وسيلة ممارسة حقوقك).\n\n## التخزين المحلي\nتُحفظ السلة والمفضلة وتفضيلاتك (اللغة، المظهر) على جهازك.`,
+  ),
+  page(
+    'terms',
+    ['Conditions générales de vente', 'الشروط العامة للبيع'],
+    `## Objet\nLes présentes conditions encadrent les ventes réalisées par ELECTRO WADIA via ce site.\n\n## Commandes\nToute commande passée sur le site ou via WhatsApp est confirmée par notre équipe avant expédition. Les prix affichés sont en dirhams marocains (DH).\n\n## Paiement\nPaiement à la livraison ou en magasin.\n\n## Autres dispositions\n${TODO_FR}`,
+    `## الموضوع\nتنظم هذه الشروط المبيعات التي تتم عبر هذا الموقع من طرف إلكترو وادية.\n\n## الطلبات\nكل طلب عبر الموقع أو واتساب يؤكده فريقنا قبل الإرسال. الأسعار المعروضة بالدرهم المغربي.\n\n## الدفع\nالدفع عند الاستلام أو في المتجر.\n\n## مقتضيات أخرى\n${TODO_AR}`,
+  ),
+  page(
+    'returns',
+    ['Retours & garantie', 'الإرجاع والضمان'],
+    `## Garantie\nLa garantie dépend de chaque produit et est indiquée sur sa fiche lorsqu’elle s’applique.\n\n## Retours\n${TODO_FR} (conditions, délai, état du produit, procédure).`,
+    `## الضمان\nيختلف الضمان حسب كل منتج ويُذكر في صفحته عند وجوده.\n\n## الإرجاع\n${TODO_AR} (الشروط، الأجل، حالة المنتج، المسطرة).`,
+  ),
+  page(
+    'contact',
+    ['Contact', 'اتصل بنا'],
+    'Notre équipe vous répond par téléphone, sur WhatsApp ou directement en magasin.',
+    'يجيبكم فريقنا عبر الهاتف أو واتساب أو مباشرة في المتجر.',
+    true,
+  ),
+]

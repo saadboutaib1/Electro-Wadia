@@ -1,0 +1,296 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Dark mode is driven by a `.dark` class on <html> (see ThemeProvider). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────────────────────────────────────────────
+   ELECTRO WADIA design tokens
+   Brand values can be overridden at runtime from the admin
+   "Apparence" settings (validated hex colours only).
+   ─────────────────────────────────────────────────────────────── */
+:root {
+  --radius: 0.875rem;
+
+  /* Brand */
+  --brand-navy: #071323;
+  --brand-blue: #2563eb;
+  --brand-cyan: #00bfff;
+
+  /* Semantic action colours */
+  /* Text-bearing shades chosen for WCAG AA (≥ 4.5:1 with white text). */
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --warning: #c2410c;
+  --warning-foreground: #ffffff;
+  --repair: #7c3aed;
+  --repair-foreground: #ffffff;
+  --whatsapp: #15803d;
+  --whatsapp-foreground: #ffffff;
+
+  /* Surfaces (light) */
+  --background: #f1f5f9;
+  --foreground: #0b1726;
+  --card: #ffffff;
+  --card-foreground: #0b1726;
+  --popover: #ffffff;
+  --popover-foreground: #0b1726;
+  --primary: var(--brand-blue);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brand-navy);
+  --secondary-foreground: #ffffff;
+  --accent: var(--brand-cyan);
+  --accent-foreground: #04111f;
+  --muted: #e8eef5;
+  --muted-foreground: #526175;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #dbe3ec;
+  --input: #cfd9e5;
+  --ring: var(--brand-blue);
+  --surface-elevated: #ffffff;
+  --header: rgb(255 255 255 / 0.86);
+}
+
+.dark {
+  --background: #050d18;
+  --foreground: #e6edf6;
+  --card: #0b1828;
+  --card-foreground: #e6edf6;
+  --popover: #0d1b2d;
+  --popover-foreground: #e6edf6;
+  /* Same AA-safe button colours as light mode; lighter tints are used for TEXT (see below). */
+  --primary: var(--brand-blue);
+  --primary-foreground: #ffffff;
+  --secondary: #16263c;
+  --secondary-foreground: #e6edf6;
+  --accent: var(--brand-cyan);
+  --accent-foreground: #04111f;
+  --muted: #122238;
+  --muted-foreground: #94a3b8;
+  --destructive: #ef4444;
+  --border: #1c2e45;
+  --input: #243954;
+  --ring: #60a5fa;
+  --surface-elevated: #0f1f33;
+  --header: rgb(5 13 24 / 0.84);
+  --success: #22c55e;
+  --success-foreground: #04111f;
+  --whatsapp: #15803d;
+  --warning: #fb923c;
+  --warning-foreground: #04111f;
+  --repair: #7c3aed;
+}
+
+@theme inline {
+  --font-sans:
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Cairo Variable', 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-repair: var(--repair);
+  --color-repair-foreground: var(--repair-foreground);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-navy: var(--brand-navy);
+  --color-cyan: var(--brand-cyan);
+  --color-surface: var(--surface-elevated);
+  --color-header: var(--header);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+
+  --shadow-soft: 0 1px 2px rgb(7 19 35 / 0.04), 0 4px 16px -4px rgb(7 19 35 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(7 19 35 / 0.04), 0 16px 32px -12px rgb(7 19 35 / 0.18);
+
+  --animate-pop: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-fade-up: fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.35);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -200% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* No global smooth scrolling: programmatic scrolls (route changes, focus) stay instant. */
+    /* Keep focused fields clear of the sticky header and the mobile bottom bar. */
+    scroll-padding-top: 9rem;
+    scroll-padding-bottom: 6rem;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang='ar'] body {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand-cyan) 30%, transparent);
+  }
+  img {
+    max-width: 100%;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Dark mode: brand colours used as text on dark surfaces need lighter tints for contrast. */
+@layer utilities {
+  .dark .text-primary,
+  .dark .hover\:text-primary:hover {
+    color: #7cb3ff;
+  }
+  .dark .text-repair {
+    color: #b79cff;
+  }
+}
+
+@layer components {
+  .container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-muted) 25%,
+      color-mix(in srgb, var(--color-muted) 55%, var(--color-card)) 37%,
+      var(--color-muted) 63%
+    );
+    background-size: 400% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .bg-hero {
+    background:
+      radial-gradient(60% 80% at 85% 10%, rgb(0 191 255 / 0.22), transparent 60%),
+      radial-gradient(50% 70% at 10% 100%, rgb(37 99 235 / 0.35), transparent 60%),
+      linear-gradient(135deg, #071323 0%, #0b1f3a 55%, #0a2550 100%);
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+  .prose-content h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .prose-content h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-top: 1.25rem;
+    margin-bottom: 0.4rem;
+  }
+  .prose-content p,
+  .prose-content li {
+    color: var(--color-muted-foreground);
+    line-height: 1.75;
+  }
+  .prose-content p {
+    margin-bottom: 0.85rem;
+  }
+  .prose-content ul {
+    list-style: disc;
+    padding-inline-start: 1.25rem;
+    margin-bottom: 0.85rem;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Respect users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

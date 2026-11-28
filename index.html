@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ELECTRO WADIA — Informatique, réparation et installation à Settat</title>
+    <meta
+      name="description"
+      content="Vente d'ordinateurs portables, PC gaming, composants et accessoires, réparation informatique, caméras de surveillance et alarmes à Settat. Paiement à la livraison, commande via WhatsApp."
+    />
+    <meta name="theme-color" content="#071323" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:site_name" content="ELECTRO WADIA" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_MA" />
+    <meta property="og:image" content="/og-image.png" />
+    <!--prerender-head-->
+    <script>
+      // Apply saved theme & language before first paint (avoids flashes).
+      ;(function () {
+        try {
+          var t = localStorage.getItem('ew-theme')
+          var dark = t === 'dark' || ((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+          var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ew-lang')
+          if (l && l.indexOf('ar') === 0) {
+            document.documentElement.lang = 'ar'
+            document.documentElement.dir = 'rtl'
+          }
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"><!--prerender-body--></div>
+    <noscript>
+      <p style="padding: 1rem; font-family: sans-serif">
+        ELECTRO WADIA — Vente • Réparation • Installation. Al Akouas, côté Habibi, Settat. Tél. : 06 20 02 22 13 · 07 62 59 87 42.
+        Activez JavaScript pour utiliser la boutique.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

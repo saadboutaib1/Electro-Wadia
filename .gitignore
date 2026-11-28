@@ -1,0 +1,30 @@
+# Dependencies & builds
+node_modules
+dist
+dist-ssr
+*.local
+.vite
+
+# Environment & secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+supabase/.temp
+supabase/.branches
+
+# Tests
+playwright-report
+test-results
+coverage
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea
+.claude/settings.local.json
