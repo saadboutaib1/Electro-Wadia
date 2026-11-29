@@ -510,6 +510,24 @@ export default function SettingsPage() {
                 folder="branding"
               />
               <ImageField
+                label={t('settings.logoLight')}
+                value={s.general.logoLightUrl}
+                onChange={(u) => update((d) => void (d.general.logoLightUrl = u))}
+                folder="branding"
+              />
+              <ImageField
+                label={t('settings.logoDark')}
+                value={s.general.logoDarkUrl}
+                onChange={(u) => update((d) => void (d.general.logoDarkUrl = u))}
+                folder="branding"
+              />
+              <ImageField
+                label={t('settings.appIcon')}
+                value={s.general.appIconUrl}
+                onChange={(u) => update((d) => void (d.general.appIconUrl = u))}
+                folder="branding"
+              />
+              <ImageField
                 label={t('settings.favicon')}
                 value={s.general.faviconUrl}
                 onChange={(u) => update((d) => void (d.general.faviconUrl = u))}

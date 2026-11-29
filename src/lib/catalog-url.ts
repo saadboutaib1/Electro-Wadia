@@ -4,7 +4,7 @@ import type { ProductCondition, ProductQuery, ProductSort } from '@/types/domain
  * Catalog filters ⇄ URL search params (shareable, back-button friendly, SEO).
  * ?q= &marque=a,b &min= &max= &etat=new,used &stock=1 &promo=1 &tri= &page= &spec.ram_size=16 Go|32 Go
  */
-const SORTS: ProductSort[] = ['newest', 'price_asc', 'price_desc', 'popular', 'name']
+const SORTS: ProductSort[] = ['relevance', 'newest', 'price_asc', 'price_desc', 'popular', 'name']
 const CONDS: ProductCondition[] = ['new', 'used', 'refurbished']
 
 const list = (v: string | null) =>
@@ -23,7 +23,7 @@ export function queryFromParams(p: URLSearchParams): ProductQuery {
   })
   const sort = p.get('tri') as ProductSort | null
   return {
-    search: p.get('q')?.slice(0, 100) || undefined,
+    search: p.get('q')?.slice(0, 100).trim() || undefined,
     brandSlugs: list(p.get('marque')),
     minPrice: num(p.get('min')),
     maxPrice: num(p.get('max')),
@@ -47,7 +47,7 @@ export function paramsFromQuery(q: ProductQuery): URLSearchParams {
   if (q.conditions?.length) p.set('etat', q.conditions.join(','))
   if (q.inStockOnly) p.set('stock', '1')
   if (q.promoOnly) p.set('promo', '1')
-  if (q.sort && q.sort !== 'newest') p.set('tri', q.sort)
+  if (q.sort && q.sort !== (q.search ? 'relevance' : 'newest')) p.set('tri', q.sort)
   if (q.page && q.page > 1) p.set('page', String(q.page))
   Object.entries(q.specs ?? {}).forEach(([k, v]) => v.length && p.set(`spec.${k}`, v.join('|')))
   return p

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
+import { BrandLogo } from '@/components/brand/logo'
 import { WhatsAppIcon } from '@/components/brand/social-icons'
 import { Seo } from '@/components/seo'
 import { Badge } from '@/components/ui/badge'
@@ -26,6 +27,7 @@ export default function OrderConfirmationPage() {
     return (
       <div className="container-page py-16">
         <Seo title={t('order.details')} noindex />
+        <BrandLogo compact alt="" className="mx-auto" />
         <EmptyState
           icon={ClipboardListIcon}
           title={t('order.notFound')}
@@ -46,6 +48,7 @@ export default function OrderConfirmationPage() {
     <div className="container-page max-w-3xl py-10">
       <Seo title={t('order.confirmedTitle')} noindex />
       <div className="border-border/70 bg-card shadow-soft rounded-3xl border p-6 text-center sm:p-10">
+        <BrandLogo className="mx-auto mb-6" />
         <div className="bg-success/12 text-success animate-pop mx-auto grid size-16 place-items-center rounded-full">
           {isWhatsApp ? <MessageCircleIcon className="size-8" /> : <CheckCircle2Icon className="size-8" />}
         </div>

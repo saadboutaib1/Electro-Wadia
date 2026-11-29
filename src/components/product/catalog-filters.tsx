@@ -49,12 +49,20 @@ function CheckRow({
 interface Props {
   query: ProductQuery
   facets: CatalogFacets | undefined
-  subcategories: Category[]
+  categoryLinks: Category[]
+  onCategoryNavigate?: () => void
   onChange: (patch: Partial<ProductQuery>) => void
   idPrefix: string
 }
 
-export function CatalogFilters({ query, facets, subcategories, onChange, idPrefix }: Props) {
+export function CatalogFilters({
+  query,
+  facets,
+  categoryLinks,
+  onCategoryNavigate,
+  onChange,
+  idPrefix,
+}: Props) {
   const { t } = useTranslation()
   const locale = useLocale()
   const [min, setMin] = useState(query.minPrice?.toString() ?? '')
@@ -80,13 +88,14 @@ export function CatalogFilters({ query, facets, subcategories, onChange, idPrefi
 
   return (
     <div>
-      {subcategories.length > 0 && (
-        <Group title={t('catalog.subcategories')}>
-          {subcategories.map((c) => (
+      {categoryLinks.length > 0 && (
+        <Group title={t(query.categorySlug ? 'catalog.subcategories' : 'nav.categories')}>
+          {categoryLinks.map((c) => (
             <Link
               key={c.id}
               to={`/categorie/${c.slug}`}
-              className="text-muted-foreground hover:text-primary text-sm"
+              onClick={onCategoryNavigate}
+              className="text-muted-foreground hover:text-primary flex min-h-11 items-center rounded-sm text-sm wrap-anywhere lg:min-h-6"
             >
               {tr(c.name, locale)}
             </Link>

@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CctvIcon, ClockIcon, MapPinIcon, PhoneIcon, WrenchIcon } from 'lucide-react'
+import { CctvIcon, ClockIcon, MapPinIcon, PhoneIcon, WrenchIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { DynamicIcon } from '@/components/brand/icon-registry'
@@ -22,7 +22,7 @@ export function CategoriesSection({ title, subtitle }: { title: string; subtitle
   const { data, isLoading } = useCategories()
   const roots = (data ?? []).filter((c) => !c.parentId).slice(0, 12)
   return (
-    <section className="container-page mt-12 sm:mt-16">
+    <section className="container-page mt-10 sm:mt-16">
       <SectionHeader
         title={title}
         subtitle={subtitle}
@@ -34,24 +34,24 @@ export function CategoriesSection({ title, subtitle }: { title: string; subtitle
       />
       <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
         {isLoading
-          ? Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="aspect-square rounded-2xl" />)
+          ? Array.from({ length: 12 }, (_, i) => (
+              <Skeleton key={i} className="min-h-28 rounded-2xl sm:min-h-32" />
+            ))
           : roots.map((c, i) => (
               <Link
                 key={c.id}
                 to={`/categorie/${c.slug}`}
                 style={{ animationDelay: `${i * 30}ms` }}
-                className="group animate-fade-up border-border/70 bg-card shadow-soft hover:border-primary/40 hover:shadow-lift flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-3 text-center transition hover:-translate-y-0.5 sm:p-4"
+                className="storefront-category group animate-fade-up bg-card flex min-h-28 flex-col items-center justify-center gap-3 rounded-2xl border p-2 text-center transition-colors sm:min-h-32 sm:p-4"
               >
                 {c.imageUrl ? (
                   <img src={c.imageUrl} alt="" loading="lazy" className="size-12 object-contain sm:size-14" />
                 ) : (
-                  <span className="from-primary/12 to-cyan/12 text-primary group-hover:from-primary grid size-12 place-items-center rounded-2xl bg-gradient-to-br transition group-hover:to-[#1d4ed8] group-hover:text-white sm:size-14">
+                  <span className="storefront-category-icon grid size-12 place-items-center rounded-xl border transition-colors sm:size-14">
                     <DynamicIcon name={c.icon} className="size-6 sm:size-7" strokeWidth={1.7} />
                   </span>
                 )}
-                <span className="line-clamp-2 text-xs leading-tight font-semibold sm:text-sm">
-                  {tr(c.name, locale)}
-                </span>
+                <span className="text-sm leading-tight font-semibold">{tr(c.name, locale)}</span>
               </Link>
             ))}
       </div>
@@ -89,21 +89,19 @@ export function ProductRail({
         subtitle={subtitle}
         action={
           <Button variant="link" asChild>
-            <Link to={href}>
-              {t('common.seeAll')} <ArrowRightIcon className="size-4 rtl:rotate-180" />
-            </Link>
+            <Link to={href}>{t('common.seeAll')}</Link>
           </Button>
         }
       />
-      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-ps-4 gap-3 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
         {isLoading
           ? Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="w-[46%] shrink-0 snap-start sm:w-auto">
+              <div key={i} className="w-[48%] shrink-0 snap-start sm:w-auto">
                 <ProductCardSkeleton />
               </div>
             ))
           : items.slice(0, 8).map((p) => (
-              <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-auto">
+              <div key={p.id} className="w-[48%] shrink-0 snap-start sm:w-auto">
                 <ProductCard product={p} brand={brandMap.get(p.brandId ?? '')} />
               </div>
             ))}
@@ -116,18 +114,18 @@ function ServiceTile({ s, accent }: { s: RepairService; accent: 'repair' | 'navy
   const { t } = useTranslation()
   const locale = useLocale()
   return (
-    <li className="flex items-start gap-3 rounded-2xl bg-white/6 p-4 ring-1 ring-white/10 transition hover:bg-white/10">
+    <li className="bg-card/80 hover:bg-card flex items-start gap-3 rounded-2xl border p-4 transition-colors">
       <span
         className={cn(
           'grid size-10 shrink-0 place-items-center rounded-xl',
-          accent === 'repair' ? 'bg-repair text-white' : 'bg-cyan/20 text-cyan',
+          accent === 'repair' ? 'bg-repair text-repair-foreground' : 'bg-primary/10 text-primary',
         )}
       >
         <DynamicIcon name={s.icon} className="size-5" />
       </span>
       <span className="min-w-0">
-        <span className="block text-sm font-semibold text-white">{tr(s.name, locale)}</span>
-        <span className="mt-0.5 block text-xs text-white/60">
+        <span className="block text-sm font-semibold">{tr(s.name, locale)}</span>
+        <span className="text-muted-foreground mt-0.5 block text-xs">
           {s.priceFrom != null
             ? t('services.priceFrom', { price: formatPrice(s.priceFrom, locale) })
             : t('services.priceOnQuote')}
@@ -154,32 +152,35 @@ export function ServicesSection({
     <section className="container-page mt-12 sm:mt-16">
       <div
         className={cn(
-          'relative overflow-hidden rounded-[1.75rem] p-6 text-white sm:p-10',
-          isRepair
-            ? 'bg-gradient-to-br from-[#3b0764] via-[#4c1d95] to-[#1e1b4b]'
-            : 'bg-gradient-to-br from-[#071323] via-[#0b1f3a] to-[#0c3a5e]',
+          'storefront-feature text-foreground relative overflow-hidden rounded-2xl border p-5 sm:p-10',
+          isRepair && 'storefront-feature--purple',
         )}
       >
         <div className="bg-grid absolute inset-0 opacity-40" aria-hidden />
-        <div className="relative grid gap-8 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+        <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-center">
           <div>
             <span
               className={cn(
                 'mb-4 inline-grid size-12 place-items-center rounded-2xl',
-                isRepair ? 'bg-repair' : 'bg-cyan/20 text-cyan',
+                isRepair ? 'bg-repair text-repair-foreground' : 'bg-primary/10 text-primary',
               )}
             >
               {isRepair ? <WrenchIcon className="size-6" /> : <CctvIcon className="size-6" />}
             </span>
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
-            <p className="mt-3 max-w-md text-white/70">{subtitle}</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" variant={isRepair ? 'repair' : 'primary'} asChild>
+            <p className="text-muted-foreground mt-3 max-w-md">{subtitle}</p>
+            <div className="mt-6 flex flex-col flex-wrap gap-3 sm:flex-row">
+              <Button
+                size="lg"
+                variant={isRepair ? 'repair' : 'primary'}
+                className="h-auto min-h-12 py-2 text-center whitespace-normal"
+                asChild
+              >
                 <Link to={`/devis?type=${isRepair ? 'repair' : 'installation'}`}>
                   {isRepair ? t('home.repairCta') : t('home.surveillanceCta')}
                 </Link>
               </Button>
-              <Button size="lg" variant="glass" asChild>
+              <Button size="lg" variant="outline" asChild>
                 <Link to={isRepair ? '/services/reparation' : '/services/installation'}>
                   {t('common.learnMore')}
                 </Link>
@@ -227,7 +228,7 @@ export function ContactSection({ title, subtitle }: { title: string; subtitle: s
   const g = wa.settings.general
   return (
     <section className="container-page mt-12 sm:mt-16">
-      <div className="border-border/70 bg-card shadow-soft grid gap-6 rounded-[1.75rem] border p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
+      <div className="storefront-contact bg-card grid grid-cols-1 gap-6 rounded-2xl border p-5 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)] lg:items-center">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
           <p className="text-muted-foreground mt-2">{subtitle}</p>
@@ -254,7 +255,12 @@ export function ContactSection({ title, subtitle }: { title: string; subtitle: s
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
           {wa.contactUrl && (
-            <Button size="xl" variant="whatsapp" onClick={() => wa.contactUrl && wa.open(wa.contactUrl)}>
+            <Button
+              size="xl"
+              variant="whatsapp"
+              className="h-auto min-h-14 px-4 py-2 text-center whitespace-normal"
+              onClick={() => wa.contactUrl && wa.open(wa.contactUrl)}
+            >
               <WhatsAppIcon className="size-5" />
               {t('contact.writeUs')}
             </Button>

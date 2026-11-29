@@ -17,6 +17,7 @@ import { useCartCount } from '@/features/cart/cart-store'
 import { compare, useCompareIds, useFavoriteIds } from '@/features/lists/lists-store'
 import { ui } from '@/features/ui/ui-store'
 import { useWhatsApp } from '@/features/whatsapp/use-whatsapp'
+import { isCatalogueRoute, isServicesRoute } from '@/lib/storefront-navigation'
 import { cn } from '@/lib/utils'
 
 /** Mobile app-like bottom navigation: Home, Shop, Favorites, Services, Cart. */
@@ -24,40 +25,53 @@ export function BottomNav() {
   const { t } = useTranslation()
   const count = useCartCount()
   const favs = useFavoriteIds().length
+  const { pathname } = useLocation()
   const item =
-    'relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[0.68rem] font-medium transition-colors'
+    'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-center text-xs leading-tight font-medium transition-colors [&_svg]:shrink-0'
   const active = ({ isActive }: { isActive: boolean }) =>
-    cn(item, isActive ? 'text-primary' : 'text-muted-foreground')
+    cn(item, isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground')
   const dot =
     'absolute top-1 start-1/2 ms-2 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.6rem] font-bold text-white'
 
   return (
     <nav
       aria-label={t('common.menu')}
-      className="border-border/70 bg-header pb-safe fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl lg:hidden"
+      className="storefront-bottom-nav pb-safe fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl lg:hidden"
     >
       <div className="flex h-16">
         <NavLink to="/" end className={active}>
           <HouseIcon className="size-[22px]" />
           {t('bottomNav.home')}
         </NavLink>
-        <NavLink to="/boutique" className={active}>
+        <Link
+          to="/boutique"
+          aria-current={
+            pathname === '/boutique' ? 'page' : isCatalogueRoute(pathname) ? 'location' : undefined
+          }
+          className={active({ isActive: isCatalogueRoute(pathname) })}
+        >
           <StoreIcon className="size-[22px]" />
           {t('bottomNav.shop')}
-        </NavLink>
+        </Link>
         <NavLink to="/favoris" className={active}>
           <HeartIcon className="size-[22px]" />
           {favs > 0 && <span className={cn(dot, 'bg-destructive')}>{favs}</span>}
           {t('bottomNav.favorites')}
         </NavLink>
-        <NavLink to="/services/reparation" className={active}>
+        <Link
+          to="/services/reparation"
+          aria-current={
+            pathname === '/services/reparation' ? 'page' : isServicesRoute(pathname) ? 'location' : undefined
+          }
+          className={active({ isActive: isServicesRoute(pathname) })}
+        >
           <WrenchIcon className="size-[22px]" />
           {t('bottomNav.services')}
-        </NavLink>
+        </Link>
         <button
           type="button"
           onClick={ui.openCart}
-          className={cn(item, 'text-muted-foreground')}
+          className={cn(item, 'text-muted-foreground hover:text-foreground')}
           aria-label={t('header.openCart', { count })}
         >
           <ShoppingBagIcon className="size-[22px]" />
@@ -87,10 +101,6 @@ export function WhatsAppFloat() {
       title={t('whatsapp.floating')}
       className="group bg-whatsapp fixed end-4 bottom-20 z-30 grid size-14 place-items-center rounded-full text-white shadow-[0_10px_30px_-8px_rgb(22_163_74/0.7)] transition-transform hover:scale-105 active:scale-95 lg:end-6 lg:bottom-6"
     >
-      <span
-        className="bg-whatsapp absolute inset-0 animate-ping rounded-full opacity-20 motion-reduce:hidden"
-        aria-hidden
-      />
       <WhatsAppIcon className="relative size-7" />
     </a>
   )

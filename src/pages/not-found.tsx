@@ -1,6 +1,7 @@
 import { CompassIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { BrandLogo } from '@/components/brand/logo'
 import { Seo } from '@/components/seo'
 import { Button } from '@/components/ui/button'
 
@@ -10,6 +11,7 @@ export default function NotFoundPage() {
     <div className="container-page grid min-h-[60vh] place-items-center py-16 text-center">
       <Seo title={t('notFound.title')} noindex />
       <div>
+        <BrandLogo compact alt="" className="mx-auto mb-5" />
         <div className="relative mx-auto mb-6 w-fit">
           <span className="from-primary to-cyan bg-gradient-to-br bg-clip-text text-8xl font-black tracking-tighter text-transparent sm:text-9xl">
             404

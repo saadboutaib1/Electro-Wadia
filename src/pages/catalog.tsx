@@ -1,16 +1,16 @@
 import { ChevronLeftIcon, ChevronRightIcon, SearchXIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { breadcrumbJsonLd, PageHeader, type Crumb } from '@/components/layout/page-parts'
 import { CatalogFilters } from '@/components/product/catalog-filters'
 import { ProductGrid } from '@/components/product/product-card'
 import { Seo } from '@/components/seo'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/dialog'
-import { EmptyState, ErrorState } from '@/components/ui/feedback'
+import { Alert, EmptyState, ErrorState } from '@/components/ui/feedback'
 import { NativeSelect } from '@/components/ui/input'
-import { useBrands, useCategories, useFacets, useProducts } from '@/hooks/queries'
+import { useBrands, useCategories, useFacets, useOnline, useProducts } from '@/hooks/queries'
 import { useLocale } from '@/i18n'
 import { countActiveFilters, paramsFromQuery, queryFromParams } from '@/lib/catalog-url'
 import { tr } from '@/lib/localized'
@@ -27,13 +27,16 @@ export default function CatalogPage({ mode }: { mode: Mode }) {
   const { slug } = useParams()
   const [params, setParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const online = useOnline()
   const { data: categories, isLoading: catsLoading } = useCategories()
   const { data: brands } = useBrands()
 
   const urlQuery = useMemo(() => queryFromParams(params), [params])
   const category = mode === 'category' ? categories?.find((c) => c.slug === slug) : undefined
   const parent = category?.parentId ? categories?.find((c) => c.id === category.parentId) : undefined
-  const subcategories = category ? (categories ?? []).filter((c) => c.parentId === category.id) : []
+  const categoryLinks = (categories ?? []).filter((c) =>
+    category ? c.parentId === category.id : mode === 'shop' && !c.parentId,
+  )
 
   const query: ProductQuery = {
     ...urlQuery,
@@ -82,12 +85,15 @@ export default function CatalogPage({ mode }: { mode: Mode }) {
 
   const active = countActiveFilters(urlQuery)
   const data = products.data
+  const offlineSearch = Boolean(query.search) && !online
+  const showCachedSearch = Boolean(query.search && data) && (offlineSearch || products.isError)
   const filters = (prefix: string) => (
     <CatalogFilters
       idPrefix={prefix}
       query={query}
       facets={facets.data}
-      subcategories={subcategories}
+      categoryLinks={categoryLinks}
+      onCategoryNavigate={prefix === 'm' ? () => setFiltersOpen(false) : undefined}
       onChange={update}
     />
   )
@@ -100,7 +106,19 @@ export default function CatalogPage({ mode }: { mode: Mode }) {
         noindex={mode === 'search'}
         jsonLd={breadcrumbJsonLd(crumbs, t('common.home'))}
       />
-      <PageHeader title={title} subtitle={subtitle} crumbs={crumbs} />
+      <PageHeader
+        title={title}
+        subtitle={subtitle}
+        crumbs={crumbs}
+        actions={
+          mode === 'shop' && (
+            <Button variant="outline" asChild>
+              <Link to="/nouveautes">{t('nav.newArrivals')}</Link>
+            </Button>
+          )
+        }
+        className={mode === 'search' ? '[&_h1]:wrap-anywhere' : undefined}
+      />
 
       <div className="container-page grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside className="hidden lg:block" aria-label={t('catalog.filters')}>
@@ -121,7 +139,7 @@ export default function CatalogPage({ mode }: { mode: Mode }) {
             <p className="text-muted-foreground text-sm" aria-live="polite">
               {data ? t('catalog.results', { count: data.total }) : ' '}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex max-w-full flex-wrap items-center gap-2">
               <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
                 <SlidersHorizontalIcon />
                 {t('catalog.filters')}
@@ -136,11 +154,11 @@ export default function CatalogPage({ mode }: { mode: Mode }) {
               </label>
               <NativeSelect
                 id="sort"
-                className="h-9 w-auto min-w-44 text-sm"
-                value={query.sort ?? 'newest'}
+                className="h-9 w-auto max-w-full min-w-44 text-sm"
+                value={query.sort ?? (query.search ? 'relevance' : 'newest')}
                 onChange={(e) => update({ sort: e.target.value as ProductSort })}
               >
-                {SORTS.map((s) => (
+                {(query.search ? (['relevance', ...SORTS] as const) : SORTS).map((s) => (
                   <option key={s} value={s}>
                     {t(`sort.${s}`)}
                   </option>
@@ -149,7 +167,20 @@ export default function CatalogPage({ mode }: { mode: Mode }) {
             </div>
           </div>
 
-          {products.isError ? (
+          {showCachedSearch && (
+            <Alert tone="warning" className="mb-4">
+              {t('search.cached')}
+              {online && (
+                <Button variant="outline" size="sm" className="ms-2" onClick={() => void products.refetch()}>
+                  {t('common.retry')}
+                </Button>
+              )}
+            </Alert>
+          )}
+
+          {offlineSearch && !data ? (
+            <ErrorState message={t('search.offline')} />
+          ) : products.isError && !showCachedSearch ? (
             <ErrorState onRetry={() => void products.refetch()} />
           ) : searchMissing ? (
             <EmptyState icon={SearchXIcon} title={t('catalog.searchEmptyQuery')} />

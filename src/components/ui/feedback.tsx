@@ -1,6 +1,7 @@
 import { AlertTriangleIcon, Loader2Icon, type LucideIcon } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BrandIcon } from '@/components/brand/logo'
 import { cn } from '@/lib/utils'
 import { Button } from './button'
 
@@ -17,6 +18,7 @@ export function PageLoader() {
   return (
     <div role="status" className="text-muted-foreground grid min-h-[50vh] place-items-center">
       <div className="flex flex-col items-center gap-3">
+        <BrandIcon alt="" className="size-12" />
         <Spinner className="text-primary size-7" />
         <span className="text-sm">{t('common.loading')}</span>
       </div>

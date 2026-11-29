@@ -82,6 +82,70 @@ export function ThemeToggle({ className }: { className?: string }) {
   )
 }
 
+/** Compact storefront preferences control: two languages and one theme toggle. */
+export function HeaderPreferences({ className }: { className?: string }) {
+  const { t, i18n } = useTranslation()
+  const locale = useLocale()
+  const { resolved, toggle } = useTheme()
+
+  return (
+    <div
+      role="group"
+      aria-label={`${t('lang.label')} / ${t('theme.toggle')}`}
+      dir="ltr"
+      className={cn(
+        'border-border bg-muted/60 inline-flex h-[2.875rem] shrink-0 items-stretch overflow-hidden rounded-xl border shadow-sm',
+        className,
+      )}
+    >
+      <div role="group" aria-label={t('lang.label')} className="flex items-stretch">
+        {(['fr', 'ar'] as const).map((language) => {
+          const active = locale === language
+          return (
+            <button
+              key={language}
+              type="button"
+              lang={language}
+              onClick={() => void i18n.changeLanguage(language)}
+              aria-pressed={active}
+              className={cn(
+                'relative grid h-full w-11 place-items-center rounded-[0.6rem] text-xs font-bold tracking-[0.04em]',
+                'transition-[background-color,color,box-shadow] duration-200 ease-out',
+                'focus-visible:outline-ring focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]',
+                active
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:bg-card/60 hover:text-foreground',
+              )}
+            >
+              {language.toUpperCase()}
+              <span className="sr-only"> — {t(`lang.${language}`)}</span>
+            </button>
+          )
+        })}
+      </div>
+      <span aria-hidden="true" className="border-border/80 my-2 border-s" />
+      <button
+        type="button"
+        onClick={toggle}
+        className={cn(
+          'text-muted-foreground hover:bg-card/60 hover:text-foreground grid h-full w-11 place-items-center',
+          'transition-[background-color,color] duration-200 ease-out',
+          'focus-visible:outline-ring focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px]',
+        )}
+        aria-label={t('theme.toggle')}
+        title={t('theme.toggle')}
+      >
+        {resolved === 'dark' ? (
+          <SunIcon className="size-[1.15rem]" />
+        ) : (
+          <MoonIcon className="size-[1.15rem]" />
+        )}
+        <span className="sr-only">{resolved === 'dark' ? t('theme.dark') : t('theme.light')}</span>
+      </button>
+    </div>
+  )
+}
+
 /** Cart button with a counter that "pops" when the quantity changes. */
 export function CartButton({ className }: { className?: string }) {
   const { t } = useTranslation()

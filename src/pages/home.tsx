@@ -27,7 +27,7 @@ function localBusinessJsonLd(s: SiteSettings) {
     url: env.siteUrl,
     telephone: s.contact.phones.map((p) => p.number),
     ...(s.general.email ? { email: s.general.email } : {}),
-    ...(s.general.logoUrl ? { logo: s.general.logoUrl } : {}),
+    logo: s.general.logoLightUrl || s.general.logoUrl || `${env.siteUrl}/branding/logo-light.png`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Al Akouas, côté Habibi',

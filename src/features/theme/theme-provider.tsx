@@ -53,7 +53,7 @@ export function ThemeProvider({
     root.style.colorScheme = resolved
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', resolved === 'dark' ? '#050d18' : '#071323')
+      ?.setAttribute('content', resolved === 'dark' ? '#080d16' : '#f5f7fb')
   }, [resolved])
 
   const setPreference = useCallback((p: ThemePreference) => {

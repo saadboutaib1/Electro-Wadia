@@ -3,7 +3,7 @@ import { FlaskConicalIcon, LockIcon } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
-import { Logo } from '@/components/brand/logo'
+import { BrandLogo } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { Alert, Spinner } from '@/components/ui/feedback'
 import { Field, Input } from '@/components/ui/input'
@@ -14,7 +14,7 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle?: st
   return (
     <div className="bg-hero grid min-h-dvh place-items-center p-4">
       <div className="bg-card shadow-lift w-full max-w-md rounded-3xl p-7 sm:p-9">
-        <Logo className="mb-6" />
+        <BrandLogo homeLink className="mb-6 w-48 sm:w-56" />
         <h1 className="text-xl font-extrabold">{title}</h1>
         {subtitle && <p className="text-muted-foreground mt-1 text-sm">{subtitle}</p>}
         <div className="mt-6">{children}</div>

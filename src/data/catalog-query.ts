@@ -55,9 +55,35 @@ function haystack(p: Product, brands: Map<string, Brand>, categories: Map<string
   )
 }
 
+function normalizeCatalogUnits(text: string): string {
+  return text.replace(/\b(\d+)\s*([kmgt])[bo]\b/g, '$1$2b')
+}
+
 export function matchesSearch(text: string, term: string): boolean {
-  const words = normalizeSearch(term).split(/\s+/).filter(Boolean)
-  return words.every((w) => text.includes(w))
+  const words = normalizeCatalogUnits(normalizeSearch(term)).split(/\s+/).filter(Boolean)
+  const document = normalizeCatalogUnits(text)
+  return words.every((w) => document.includes(w))
+}
+
+function rankSearch(products: Product[], brands: Brand[], term: string): Product[] {
+  const query = normalizeSearch(term)
+  const brandNames = new Map(brands.map((brand) => [brand.id, normalizeSearch(brand.name)]))
+  const rank = (product: Product) => {
+    if (normalizeSearch(product.sku) === query) return 3
+    if (matchesSearch(normalizeSearch(`${product.name.fr} ${product.name.ar ?? ''}`), query)) return 2
+    if (matchesSearch(brandNames.get(product.brandId ?? '') ?? '', query)) return 1
+    return 0
+  }
+  return products
+    .map((product) => ({ product, score: rank(product) }))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.product.salesCount - a.product.salesCount ||
+        b.product.createdAt.localeCompare(a.product.createdAt) ||
+        a.product.id.localeCompare(b.product.id),
+    )
+    .map(({ product }) => product)
 }
 
 const sortPrice = (p: Product) => effectivePrice(p) ?? Number.POSITIVE_INFINITY
@@ -140,7 +166,12 @@ export function queryProducts(
   brands: Brand[],
   q: ProductQuery,
 ): Paginated<Product> {
-  return paginate(sortProducts(filterProducts(products, categories, brands, q), q.sort), q.page, q.pageSize)
+  const matches = filterProducts(products, categories, brands, q)
+  const sorted =
+    q.search?.trim() && (!q.sort || q.sort === 'relevance')
+      ? rankSearch(matches, brands, q.search)
+      : sortProducts(matches, q.sort)
+  return paginate(sorted, q.page, q.pageSize)
 }
 
 export function computeFacets(
@@ -194,6 +225,7 @@ export function buildSuggestions(
   categories: Category[],
   brands: Brand[],
   term: string,
+  productsAlreadyRanked = false,
 ): SearchSuggestion[] {
   if (normalizeSearch(term).length < 2) return []
   const cats: SearchSuggestion[] = categories
@@ -209,19 +241,19 @@ export function buildSuggestions(
     .filter((b) => b.isVisible && matchesSearch(normalizeSearch(b.name), term))
     .slice(0, 3)
     .map((b) => ({ kind: 'brand', id: b.id, slug: b.slug, label: b.name }))
-  const prods: SearchSuggestion[] = sortProducts(
-    filterProducts(products, categories, brands, { search: term }),
-    'popular',
-  )
-    .slice(0, 6)
-    .map((p) => ({
-      kind: 'product',
-      id: p.id,
-      slug: p.slug,
-      label: p.name,
-      sku: p.sku,
-      imageUrl: p.images[0]?.url ?? null,
-      price: effectivePrice(p),
-    }))
+  const ranked = productsAlreadyRanked
+    ? products
+    : queryProducts(products, categories, brands, { search: term, pageSize: 6 }).items
+  const prods: SearchSuggestion[] = ranked.slice(0, 6).map((p) => ({
+    kind: 'product',
+    id: p.id,
+    slug: p.slug,
+    label: p.name,
+    sku: p.sku,
+    imageUrl: p.images[0]?.url ?? null,
+    price: effectivePrice(p),
+    stockState: stockState(p),
+    stock: p.stock,
+  }))
   return [...prods, ...cats, ...brs]
 }

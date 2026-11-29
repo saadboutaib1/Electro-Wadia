@@ -1,12 +1,15 @@
 /* ELECTRO WADIA — lightweight service worker.
  * - App shell & hashed assets cached for speed and offline use.
  * - Never caches /admin, API calls (Supabase) or any cross-origin request.
- * __BUILD_ID__ is replaced at build time (scripts/postbuild.mjs).
+ * The cache version is stamped at build time by scripts/postbuild.mjs.
  */
 const VERSION = '__BUILD_ID__'
 const STATIC_CACHE = `ew-static-${VERSION}`
 const PAGES_CACHE = `ew-pages-${VERSION}`
-const PRECACHE = ['/', '/offline.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png']
+const PRECACHE = [
+  '/', '/offline.html', '/manifest.webmanifest', '/favicon.ico', '/icons/icon-192.png',
+  '/branding/logo-light.webp', '/branding/logo-dark.webp',
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE)))

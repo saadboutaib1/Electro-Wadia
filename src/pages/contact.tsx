@@ -92,12 +92,10 @@ export default function ContactPage() {
             </Card>
           )}
         </div>
-        <div className="bg-hero shadow-lift rounded-3xl p-8 text-white">
-          <WhatsAppIcon className="size-10 text-[#4ade80]" />
+        <div className="storefront-feature storefront-feature--green text-foreground shadow-lift rounded-3xl border p-8">
+          <WhatsAppIcon className="text-success size-10" />
           <h2 className="mt-4 text-2xl font-extrabold">{t('contact.writeUs')}</h2>
-          {page && (
-            <SafeMarkdown source={tr(page.body, locale)} className="mt-2 text-white/75 [&_p]:text-white/75" />
-          )}
+          {page && <SafeMarkdown source={tr(page.body, locale)} className="text-muted-foreground mt-2" />}
           {wa.contactUrl && (
             <Button
               size="xl"

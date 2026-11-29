@@ -120,9 +120,9 @@ export const supabaseStorefront: StorefrontRepository = {
     if (normalizeSearch(term).length < 2) return []
     const [{ categories, brands }, products] = await Promise.all([
       catalogLists(),
-      supabaseStorefront.listProducts({ search: term, pageSize: 6, sort: 'popular' }),
+      supabaseStorefront.listProducts({ search: term, pageSize: 6, sort: 'relevance' }),
     ])
-    return buildSuggestions(products.items, categories.map(m.toCategory), brands.map(m.toBrand), term)
+    return buildSuggestions(products.items, categories.map(m.toCategory), brands.map(m.toBrand), term, true)
   },
   async listBanners() {
     return (
@@ -558,8 +558,9 @@ export const supabaseAdmin: AdminRepository = {
     ;(check(brands) ?? []).forEach((r) => urls.add(String((r as Row).logo_url)))
     ;(check(banners) ?? []).forEach((r) => urls.add(String((r as Row).image_url)))
     ;(check(services) ?? []).forEach((r) => urls.add(String((r as Row).image_url)))
-    ;[settings.general.logoUrl, settings.general.faviconUrl, settings.seo.ogImageUrl].forEach(
-      (u) => u && urls.add(u),
+    const { logoUrl, logoLightUrl, logoDarkUrl, appIconUrl, faviconUrl } = settings.general
+    ;[logoUrl, logoLightUrl, logoDarkUrl, appIconUrl, faviconUrl, settings.seo.ogImageUrl].forEach(
+      (url) => url && urls.add(url),
     )
     return urls
   },

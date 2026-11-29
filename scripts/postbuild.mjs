@@ -293,7 +293,7 @@ async function main() {
   // Service worker version stamp.
   const buildId = Date.now().toString(36)
   const swPath = join(dist, 'sw.js')
-  writeFileSync(swPath, readFileSync(swPath, 'utf8').replace('__BUILD_ID__', buildId))
+  writeFileSync(swPath, readFileSync(swPath, 'utf8').replace("'__BUILD_ID__'", JSON.stringify(buildId)))
 
   // CSP: hash every inline <script> without src (theme/lang pre-paint script).
   const hashes = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(

@@ -22,7 +22,7 @@ import {
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { Logo } from '@/components/brand/logo'
+import { BrandLogo } from '@/components/brand/logo'
 import { LanguageSwitcher, ThemeToggle } from '@/components/layout/header-controls'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -100,12 +100,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { session, isSuperAdmin } = useAdminSession()
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 px-5 py-5">
-        <Logo compact />
-        <div className="leading-tight">
-          <p className="text-sm font-extrabold">ELECTRO WADIA</p>
-          <p className="text-muted-foreground text-xs">{t('brand')}</p>
-        </div>
+      <div className="px-5 pt-4 pb-5">
+        <BrandLogo className="w-full" />
+        <p className="text-muted-foreground mt-1 text-xs">{t('brand')}</p>
       </div>
       <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label={t('brand')}>
         {NAV.map((g) => {
@@ -187,7 +184,8 @@ function AdminLayout({ children }: { children: ReactNode }) {
           >
             <MenuIcon />
           </Button>
-          <span className="font-bold lg:hidden">{t('brand')}</span>
+          <BrandLogo compact className="size-8 lg:hidden" />
+          <span className="font-bold max-[359px]:sr-only lg:hidden">{t('brand')}</span>
           <div className="ms-auto flex items-center gap-1">
             <Button variant="ghost" size="sm" asChild>
               <Link to="/" target="_blank">

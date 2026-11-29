@@ -29,7 +29,7 @@
   --whatsapp-foreground: #ffffff;
 
   /* Surfaces (light) */
-  --background: #f1f5f9;
+  --background: #f5f7fb;
   --foreground: #0b1726;
   --card: #ffffff;
   --card-foreground: #0b1726;
@@ -46,18 +46,18 @@
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: #dbe3ec;
-  --input: #cfd9e5;
+  --input: #758aa0;
   --ring: var(--brand-blue);
   --surface-elevated: #ffffff;
   --header: rgb(255 255 255 / 0.86);
 }
 
 .dark {
-  --background: #050d18;
+  --background: #080d16;
   --foreground: #e6edf6;
-  --card: #0b1828;
+  --card: #101926;
   --card-foreground: #e6edf6;
-  --popover: #0d1b2d;
+  --popover: #141f2e;
   --popover-foreground: #e6edf6;
   /* Same AA-safe button colours as light mode; lighter tints are used for TEXT (see below). */
   --primary: var(--brand-blue);
@@ -66,11 +66,11 @@
   --secondary-foreground: #e6edf6;
   --accent: var(--brand-cyan);
   --accent-foreground: #04111f;
-  --muted: #122238;
+  --muted: #172233;
   --muted-foreground: #94a3b8;
   --destructive: #ef4444;
-  --border: #1c2e45;
-  --input: #243954;
+  --border: #243246;
+  --input: #576e8c;
   --ring: #60a5fa;
   --surface-elevated: #0f1f33;
   --header: rgb(5 13 24 / 0.84);
@@ -207,7 +207,7 @@
 @layer utilities {
   .dark .text-primary,
   .dark .hover\:text-primary:hover {
-    color: #7cb3ff;
+    color: #60a5fa;
   }
   .dark .text-repair {
     color: #b79cff;
@@ -281,6 +281,152 @@
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.storefront-header,
+.storefront-bottom-nav,
+.storefront-product-actions {
+  background-color: color-mix(in srgb, var(--card) 97%, transparent);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.dark .storefront-bottom-nav [aria-current='page'] svg {
+  filter: drop-shadow(0 0 8px rgb(56 189 248 / 0.4));
+}
+
+.storefront .bg-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
+}
+
+.storefront-feature {
+  --feature-accent: var(--brand-blue);
+  background-color: var(--card);
+  background-image: linear-gradient(
+    135deg,
+    transparent,
+    color-mix(in srgb, var(--feature-accent) 17%, var(--card))
+  );
+}
+
+.storefront-feature--navy {
+  --feature-accent: var(--brand-navy);
+}
+.storefront-feature--orange {
+  --feature-accent: var(--warning);
+}
+.storefront-feature--purple {
+  --feature-accent: var(--repair);
+}
+.storefront-feature--green {
+  --feature-accent: var(--whatsapp);
+}
+
+.storefront-feature-scrim {
+  background: linear-gradient(
+    to top,
+    var(--card),
+    color-mix(in srgb, var(--card) 90%, transparent) 48%,
+    transparent
+  );
+}
+
+.storefront [data-slot='button'].bg-primary {
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.15),
+    0 6px 14px -7px var(--primary);
+}
+
+.storefront [data-slot='button'].bg-whatsapp,
+.storefront [data-slot='button'].bg-repair {
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.18),
+    0 6px 16px -10px currentColor;
+}
+
+.storefront [data-slot='button'].border-input:hover {
+  border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+}
+
+.storefront-section-heading {
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.storefront-category,
+.storefront-product,
+.storefront-contact {
+  box-shadow: var(--shadow-soft);
+}
+
+.storefront-category-icon {
+  background-color: color-mix(in srgb, var(--brand-blue) 9%, var(--card));
+  border-color: color-mix(in srgb, var(--brand-blue) 18%, var(--border));
+  color: #1d4ed8;
+}
+
+.dark .storefront-category-icon {
+  color: #83bdff;
+}
+
+.storefront-category:is(:hover, :focus-visible),
+.storefront-product:focus-within {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+}
+
+.storefront-category:is(:hover, :focus-visible) .storefront-category-icon {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.storefront-product-media {
+  background: radial-gradient(ellipse at 50% 65%, var(--card), var(--muted));
+}
+
+.storefront-product:has(h3 a:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .storefront-product:hover {
+    border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+    box-shadow: var(--shadow-lift);
+  }
+
+  .storefront-promo:hover {
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .storefront-product:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.storefront-footer {
+  --footer-glow: 16%;
+  background:
+    radial-gradient(
+      ellipse at var(--footer-glow) 0%,
+      color-mix(in srgb, var(--brand-blue) 8%, transparent),
+      transparent 58%
+    ),
+    var(--card);
+}
+
+.storefront-footer:dir(rtl) {
+  --footer-glow: 84%;
+}
+
+@media (max-width: 430px) {
+  .storefront-header-row {
+    gap: 0.25rem;
+    padding-inline: 0.75rem;
   }
 }
 

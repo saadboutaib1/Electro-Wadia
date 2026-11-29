@@ -1,0 +1,3 @@
+# ELECTRO WADIA
+
+@AGENTS.md

@@ -307,12 +307,16 @@ export default function ProductPage() {
       )}
 
       {/* Sticky mobile actions (above the bottom navigation). */}
-      <div className="bg-header fixed inset-x-0 bottom-16 z-30 border-t p-3 backdrop-blur-xl lg:hidden">
+      <div className="storefront-product-actions fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t p-3 backdrop-blur-xl lg:hidden">
         <div className="flex items-center gap-2">
           {purchasable ? (
             <>
               <QuantityInput value={Math.min(qty, max)} max={max} onChange={setQty} size="sm" />
-              <AddToCartButton product={product} quantity={qty} className="flex-1" />
+              <AddToCartButton
+                product={product}
+                quantity={qty}
+                className="min-h-11 min-w-0 flex-1 px-2 text-center leading-tight whitespace-normal"
+              />
             </>
           ) : (
             <span className="flex-1 truncate text-sm font-semibold">

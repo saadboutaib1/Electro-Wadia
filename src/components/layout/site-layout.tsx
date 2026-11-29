@@ -19,7 +19,7 @@ export function SiteLayout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="storefront bg-background flex min-h-dvh flex-col">
       <a
         href="#main"
         className="bg-primary text-primary-foreground sr-only z-[60] rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:start-3 focus:top-3"

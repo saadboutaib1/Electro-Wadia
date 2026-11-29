@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { BrandLogo } from '@/components/brand/logo'
 import { WhatsAppIcon } from '@/components/brand/social-icons'
 import { PageHeader } from '@/components/layout/page-parts'
 import { ProductImage } from '@/components/product/product-image'
@@ -188,6 +189,7 @@ export default function CheckoutPage() {
     return (
       <div className="container-page py-16">
         <Seo title={t('checkout.title')} noindex />
+        <BrandLogo compact alt="" className="mx-auto" />
         <EmptyState
           icon={ShoppingBagIcon}
           title={t('checkout.emptyCart')}
@@ -210,6 +212,7 @@ export default function CheckoutPage() {
       <PageHeader
         title={t('checkout.title')}
         crumbs={[{ label: t('cart.title'), to: '/panier' }, { label: t('checkout.title') }]}
+        actions={<BrandLogo compact alt="" />}
       />
       <form
         noValidate

@@ -1,95 +1,83 @@
-import { useId } from 'react'
+import { Link } from 'react-router'
 import { useSiteSettings } from '@/hooks/queries'
-import { tr } from '@/lib/localized'
 import { cn } from '@/lib/utils'
-import { useLocale } from '@/i18n'
 
-/** Emblem: rounded tile with a lightning "W". Replaced by the uploaded logo when one is configured. */
-export function LogoMark({ className }: { className?: string }) {
-  const id = useId()
+const assets = {
+  light: '/branding/logo-light.webp',
+  dark: '/branding/logo-dark.webp',
+  icon: '/icons/icon-192.png',
+}
+
+/** Static fallback for screens that can render outside the application providers. */
+export function BrandIcon({
+  src = assets.icon,
+  alt = 'ELECTRO WADIA',
+  className,
+}: {
+  src?: string
+  alt?: string
+  className?: string
+}) {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden className={cn('size-10 shrink-0', className)}>
-      <defs>
-        <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#0B2A5B" />
-          <stop offset="1" stopColor="#071323" />
-        </linearGradient>
-        <linearGradient id={`${id}-bolt`} x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#00BFFF" />
-          <stop offset="1" stopColor="#2563EB" />
-        </linearGradient>
-      </defs>
-      <rect width="48" height="48" rx="13" fill={`url(#${id}-bg)`} />
-      <rect
-        x="0.75"
-        y="0.75"
-        width="46.5"
-        height="46.5"
-        rx="12.25"
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity="0.12"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M9 13h6.2l3.4 13.4L23 13h4.4l4.3 13.4L35.1 13H39l-5.8 22h-4.1L25 22.6 20.9 35h-4.1L9 13Z"
-        fill={`url(#${id}-bolt)`}
-      />
-      <path d="M27.5 6 22 19h5l-3 9 8.5-13h-5.2L30 6h-2.5Z" fill="#ffffff" />
-    </svg>
+    <img
+      src={src}
+      alt={alt}
+      width={192}
+      height={192}
+      className={cn('size-10 shrink-0 object-contain', className)}
+    />
   )
 }
 
-export function Logo({
-  className,
-  compact = false,
-  inverted = false,
-}: {
-  className?: string
+interface BrandLogoProps {
   compact?: boolean
-  inverted?: boolean
-}) {
-  const settings = useSiteSettings()
-  const locale = useLocale()
-  const { logoUrl, businessName, slogan } = settings.general
-  const [first, ...rest] = businessName.split(' ')
+  surface?: 'theme' | 'dark' | 'light'
+  homeLink?: boolean
+  alt?: string
+  className?: string
+}
 
-  if (logoUrl) {
-    return (
-      <img
-        src={logoUrl}
-        alt={businessName}
-        className={cn('h-10 w-auto object-contain', className)}
-        width={160}
-        height={40}
-      />
-    )
-  }
+export function BrandLogo({
+  compact = false,
+  surface = 'theme',
+  homeLink = false,
+  alt,
+  className,
+}: BrandLogoProps) {
+  const { general } = useSiteSettings()
+  const label = alt ?? general.businessName
+  const light = general.logoLightUrl || general.logoUrl || assets.light
+  const dark = general.logoDarkUrl || general.logoUrl || assets.dark
+  const image = (src: string, visibility?: string) => (
+    <img
+      src={src}
+      alt={label}
+      width={780}
+      height={260}
+      className={cn('size-full object-contain object-left rtl:object-right', visibility)}
+    />
+  )
+  const content = compact ? (
+    <BrandIcon src={general.appIconUrl || assets.icon} alt={label} className="size-full" />
+  ) : surface !== 'theme' || light === dark ? (
+    image(surface === 'dark' ? dark : light)
+  ) : (
+    <>
+      {image(light, 'dark:hidden')}
+      {image(dark, 'hidden dark:block')}
+    </>
+  )
+  const sizing = cn(
+    'block max-w-full shrink-0',
+    compact ? 'size-10' : 'aspect-[3/1] w-[9rem] sm:w-[12rem] lg:w-[14rem]',
+    className,
+  )
 
-  return (
-    <span className={cn('flex items-center gap-2.5', className)}>
-      <LogoMark />
-      {!compact && (
-        <span className="flex flex-col leading-none" dir="ltr">
-          <span
-            className={cn(
-              'text-[1.05rem] font-extrabold tracking-tight',
-              inverted ? 'text-white' : 'text-foreground',
-            )}
-          >
-            {first}
-            {rest.length > 0 && <span className="dark:text-cyan text-[#00a3db]"> {rest.join(' ')}</span>}
-          </span>
-          <span
-            className={cn(
-              'mt-1 text-[0.62rem] font-medium tracking-[0.14em] uppercase',
-              inverted ? 'text-white/60' : 'text-muted-foreground hidden sm:block',
-            )}
-          >
-            {tr(slogan, locale)}
-          </span>
-        </span>
-      )}
-    </span>
+  return homeLink ? (
+    <Link to="/" className={cn('rounded-md', sizing)}>
+      {content}
+    </Link>
+  ) : (
+    <span className={sizing}>{content}</span>
   )
 }

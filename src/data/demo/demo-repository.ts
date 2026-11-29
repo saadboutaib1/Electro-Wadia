@@ -364,7 +364,9 @@ function usedUrls(): Set<string> {
   db.banners.forEach((b) => b.imageUrl && urls.add(b.imageUrl))
   db.services.forEach((s) => s.imageUrl && urls.add(s.imageUrl))
   const g = db.settings.general
-  ;[g.logoUrl, g.faviconUrl, db.settings.seo.ogImageUrl].forEach((u) => u && urls.add(u))
+  ;[g.logoUrl, g.logoLightUrl, g.logoDarkUrl, g.appIconUrl, g.faviconUrl, db.settings.seo.ogImageUrl].forEach(
+    (url) => url && urls.add(url),
+  )
   return urls
 }
 

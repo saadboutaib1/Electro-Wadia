@@ -1,6 +1,7 @@
 import { ClipboardCheckIcon, MessageSquareTextIcon, WrenchIcon } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { DynamicIcon } from '@/components/brand/icon-registry'
 import { WhatsAppIcon } from '@/components/brand/social-icons'
 import { Breadcrumbs } from '@/components/layout/page-parts'
@@ -12,8 +13,11 @@ import { useServices } from '@/hooks/queries'
 import { useLocale } from '@/i18n'
 import { formatPrice } from '@/lib/format'
 import { tr } from '@/lib/localized'
+import { INSTALLATION_ANCHORS } from '@/lib/storefront-navigation'
 import { cn } from '@/lib/utils'
 import { buildServiceMessage } from '@/lib/whatsapp'
+
+const installationAnchors: readonly string[] = Object.values(INSTALLATION_ANCHORS)
 
 export default function ServicesPage({ kind }: { kind: 'repair' | 'installation' }) {
   const { t } = useTranslation()
@@ -25,6 +29,20 @@ export default function ServicesPage({ kind }: { kind: 'repair' | 'installation'
   const title = isRepair ? t('services.repairTitle') : t('services.installTitle')
   const subtitle = isRepair ? t('services.repairSubtitle') : t('services.installSubtitle')
   const quoteType = isRepair ? 'repair' : 'installation'
+  const { hash, key } = useLocation()
+  const serviceList = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const anchor = hash.slice(1)
+    if (isRepair || isLoading || !installationAnchors.includes(anchor)) return
+    // The route and its async list must render before a deep link can scroll.
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(anchor) ?? serviceList.current
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [hash, isLoading, isRepair, key])
 
   const waUrl = (serviceName?: string) =>
     wa.serviceUrl(
@@ -65,8 +83,8 @@ export default function ServicesPage({ kind }: { kind: 'repair' | 'installation'
       />
       <section
         className={cn(
-          'text-white',
-          isRepair ? 'bg-gradient-to-br from-[#2e1065] via-[#4c1d95] to-[#1e1b4b]' : 'bg-hero',
+          'storefront-feature text-foreground border-b',
+          isRepair && 'storefront-feature--purple',
         )}
       >
         <div className="container-page py-10 sm:py-14">
@@ -75,12 +93,12 @@ export default function ServicesPage({ kind }: { kind: 'repair' | 'installation'
               { label: t('nav.services') },
               { label: isRepair ? t('nav.repair') : t('nav.installation') },
             ]}
-            className="mb-6 [&_a]:text-white/70 [&_span]:text-white"
+            className="mb-6"
           />
           <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
             {title}
           </h1>
-          <p className="mt-4 max-w-2xl text-white/75 sm:text-lg">{subtitle}</p>
+          <p className="text-muted-foreground mt-4 max-w-2xl sm:text-lg">{subtitle}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button size="xl" variant={isRepair ? 'repair' : 'primary'} asChild>
               <Link to={`/devis?type=${quoteType}`}>{t('services.requestQuote')}</Link>
@@ -102,7 +120,7 @@ export default function ServicesPage({ kind }: { kind: 'repair' | 'installation'
         </div>
       </section>
 
-      <section className="container-page mt-12">
+      <section ref={serviceList} tabIndex={-1} className="container-page mt-12">
         <h2 className="mb-6 text-2xl font-extrabold tracking-tight">{t('services.ourServices')}</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {isLoading
@@ -110,6 +128,8 @@ export default function ServicesPage({ kind }: { kind: 'repair' | 'installation'
             : services.map((s) => (
                 <li
                   key={s.id}
+                  id={!isRepair && installationAnchors.includes(s.slug) ? s.slug : undefined}
+                  tabIndex={!isRepair && installationAnchors.includes(s.slug) ? -1 : undefined}
                   className="group border-border/70 bg-card shadow-soft hover:shadow-lift flex flex-col rounded-2xl border p-5 transition hover:-translate-y-0.5"
                 >
                   {s.imageUrl && (

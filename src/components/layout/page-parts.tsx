@@ -92,9 +92,14 @@ export function SectionHeader({
   className?: string
 }) {
   return (
-    <div className={cn('mb-5 flex items-end justify-between gap-4 sm:mb-6', className)}>
+    <div
+      className={cn(
+        'storefront-section-heading mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:mb-7',
+        className,
+      )}
+    >
       <div className="min-w-0">
-        <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{title}</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
         {subtitle && <p className="text-muted-foreground mt-1 text-sm sm:text-base">{subtitle}</p>}
       </div>
       {action}

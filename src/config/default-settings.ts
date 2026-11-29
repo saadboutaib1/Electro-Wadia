@@ -1,4 +1,11 @@
-import type { SiteSettings } from '@/types/domain'
+import type { LocalizedText, SiteSettings } from '@/types/domain'
+import ar from '../i18n/locales/ar.ts'
+import fr from '../i18n/locales/fr.ts'
+
+const heroCopy = (key: 'eyebrow' | 'title' | 'subtitle' | 'catalogue' | 'repair') => ({
+  fr: fr.home.hero[key],
+  ar: ar.home.hero[key],
+})
 
 /**
  * Default business settings — the official ELECTRO WADIA information.
@@ -19,6 +26,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     city: 'Settat',
     mapUrl: null,
     logoUrl: null,
+    logoDarkUrl: null,
+    logoLightUrl: null,
+    appIconUrl: null,
     faviconUrl: null,
     email: null,
     hours: null,
@@ -84,17 +94,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       ],
     },
     hero: {
-      eyebrow: { fr: 'Informatique & électronique à Settat', ar: 'الإعلاميات والإلكترونيات بسطات' },
-      title: {
-        fr: 'La technologie qui vous accompagne, au quotidien.',
-        ar: 'التكنولوجيا التي ترافقكم كل يوم.',
-      },
-      subtitle: {
-        fr: 'PC portables, PC gaming, composants et accessoires. Réparation, surveillance et installation par une équipe de proximité.',
-        ar: 'حواسيب محمولة، حواسيب الألعاب، مكونات وإكسسوارات. إصلاح ومراقبة وتركيب من طرف فريق قريب منكم.',
-      },
-      primaryCta: { label: { fr: 'Découvrir la boutique', ar: 'اكتشف المتجر' }, href: '/boutique' },
-      secondaryCta: { label: { fr: 'Réparer mon PC', ar: 'إصلاح حاسوبي' }, href: '/services/reparation' },
+      eyebrow: heroCopy('eyebrow'),
+      title: heroCopy('title'),
+      subtitle: heroCopy('subtitle'),
+      primaryCta: { label: heroCopy('catalogue'), href: '/boutique' },
+      secondaryCta: { label: heroCopy('repair'), href: '/services/reparation' },
     },
     footerNote: null,
     advantages: [
@@ -157,6 +161,45 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     },
     ogImageUrl: null,
   },
+}
+
+/** Refresh known defaults on the storefront while keeping owner-authored copy and saved settings. */
+export function storefrontHeroSettings(hero: SiteSettings['appearance']['hero']) {
+  const matches = (value: LocalizedText | null | undefined, fr: string, ar: string) =>
+    value?.fr === fr && value.ar === ar
+  const isOriginal =
+    matches(hero.eyebrow, 'Informatique & électronique à Settat', 'الإعلاميات والإلكترونيات بسطات') &&
+    matches(
+      hero.title,
+      'La technologie qui vous accompagne, au quotidien.',
+      'التكنولوجيا التي ترافقكم كل يوم.',
+    ) &&
+    matches(
+      hero.subtitle,
+      'PC portables, PC gaming, composants et accessoires. Réparation, surveillance et installation par une équipe de proximité.',
+      'حواسيب محمولة، حواسيب الألعاب، مكونات وإكسسوارات. إصلاح ومراقبة وتركيب من طرف فريق قريب منكم.',
+    ) &&
+    hero.primaryCta.href === '/boutique' &&
+    matches(hero.primaryCta.label, 'Découvrir la boutique', 'اكتشف المتجر') &&
+    hero.secondaryCta?.href === '/services/reparation' &&
+    matches(hero.secondaryCta.label, 'Réparer mon PC', 'إصلاح حاسوبي')
+
+  const defaults = DEFAULT_SETTINGS.appearance.hero
+  if (isOriginal) return defaults
+
+  return {
+    ...hero,
+    title: matches(hero.title, 'Votre univers tech, près de chez vous.', 'عالم التكنولوجيا أقرب إليكم.')
+      ? defaults.title
+      : hero.title,
+    subtitle: matches(
+      hero.subtitle,
+      'PC, gaming, accessoires et services informatiques.',
+      'حواسيب، معدات الألعاب، إكسسوارات وخدمات معلوماتية.',
+    )
+      ? defaults.subtitle
+      : hero.subtitle,
+  }
 }
 
 /** Deep-merges stored settings over defaults so new keys always have a value. */

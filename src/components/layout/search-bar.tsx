@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { ProductImage } from '@/components/product/product-image'
 import { Spinner } from '@/components/ui/feedback'
 import { useDebouncedValue } from '@/hooks/use-debounce'
-import { useSuggestions } from '@/hooks/queries'
+import { useOnline, useSuggestions } from '@/hooks/queries'
 import { useLocale } from '@/i18n'
 import { formatPrice } from '@/lib/format'
 import { tr } from '@/lib/localized'
@@ -31,12 +31,24 @@ export function SearchBar({
   const [term, setTerm] = useState(() => new URLSearchParams(location.search).get('q') ?? '')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  const debounced = useDebouncedValue(term.trim(), 250)
-  const { data, isFetching } = useSuggestions(debounced)
-  const items = debounced.length >= 2 ? (data ?? []) : []
+  const query = term.trim()
+  const debounced = useDebouncedValue(query, 250)
+  const online = useOnline()
+  const ready = query.length >= 2 && query === debounced
+  const { data, isFetching, isError, refetch } = useSuggestions(debounced, open && ready)
+  const items = ready ? (data ?? []) : []
+  const waiting = online && query.length >= 2 && (!ready || (isFetching && !data))
+  const cached = ready && Boolean(data) && (!online || isError)
 
   useEffect(() => setActive(-1), [debounced])
-  useEffect(() => setOpen(false), [location.pathname])
+  useEffect(() => {
+    if (active >= 0) document.getElementById(`${id}-opt-${active}`)?.scrollIntoView({ block: 'nearest' })
+  }, [active, id])
+  useEffect(() => {
+    setTerm(new URLSearchParams(location.search).get('q')?.slice(0, 100) ?? '')
+    setOpen(false)
+    setActive(-1)
+  }, [location.pathname, location.search])
 
   const hrefOf = (s: SearchSuggestion) =>
     s.kind === 'product'
@@ -46,6 +58,7 @@ export function SearchBar({
         : `/boutique?marque=${s.slug}`
 
   const go = (href: string) => {
+    if (!online) return
     setOpen(false)
     inputRef.current?.blur()
     onNavigate?.()
@@ -54,13 +67,15 @@ export function SearchBar({
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const chosen = active >= 0 ? items[active] : undefined
+    const chosen = open && active >= 0 ? items[active] : undefined
     if (chosen) return go(hrefOf(chosen))
-    if (term.trim()) go(`/recherche?q=${encodeURIComponent(term.trim())}`)
+    if (query) go(`/recherche?q=${encodeURIComponent(query)}`)
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return
     if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) setOpen(true)
+    if (!online && e.key !== 'Escape') return
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setActive((a) => Math.min(items.length - 1, a + 1))
@@ -69,6 +84,7 @@ export function SearchBar({
       setActive((a) => Math.max(-1, a - 1))
     } else if (e.key === 'Escape') {
       setOpen(false)
+      setActive(-1)
     }
   }
 
@@ -80,7 +96,17 @@ export function SearchBar({
   ]
 
   return (
-    <form role="search" onSubmit={submit} className={cn('relative', className)}>
+    <form
+      role="search"
+      onSubmit={submit}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setOpen(false)
+          setActive(-1)
+        }
+      }}
+      className={cn('relative', className)}
+    >
       <label htmlFor={`${id}-input`} className="sr-only">
         {t('common.search')}
       </label>
@@ -91,9 +117,9 @@ export function SearchBar({
         type="search"
         role="combobox"
         aria-expanded={showPanel}
-        aria-controls={`${id}-list`}
+        aria-controls={showPanel ? `${id}-list` : undefined}
         aria-autocomplete="list"
-        aria-activedescendant={active >= 0 ? `${id}-opt-${active}` : undefined}
+        aria-activedescendant={showPanel && items[active] ? `${id}-opt-${active}` : undefined}
         autoComplete="off"
         enterKeyHint="search"
         autoFocus={autoFocus}
@@ -103,14 +129,14 @@ export function SearchBar({
         onChange={(e) => {
           setTerm(e.target.value)
           setOpen(true)
+          setActive(-1)
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={onKeyDown}
-        className="border-input bg-muted/50 placeholder:text-muted-foreground/80 focus:border-primary focus:bg-card focus:ring-primary/15 h-11 w-full rounded-xl border ps-10 pe-10 text-[0.95rem] transition outline-none focus:ring-4 [&::-webkit-search-cancel-button]:hidden"
+        className="storefront-search border-input bg-muted/50 placeholder:text-muted-foreground focus:border-primary focus:bg-card focus:ring-primary/15 h-11 w-full rounded-full border ps-10 pe-10 text-base transition outline-none focus:ring-4 [&::-webkit-search-cancel-button]:hidden"
       />
       <span className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center">
-        {isFetching && debounced.length >= 2 ? (
+        {open && waiting ? (
           <Spinner className="text-muted-foreground me-1.5 size-4" />
         ) : term ? (
           <button
@@ -128,24 +154,32 @@ export function SearchBar({
       </span>
 
       {showPanel && (
-        <div
-          id={`${id}-list`}
-          role="listbox"
-          className="bg-popover shadow-lift animate-in fade-in-0 slide-in-from-top-1 absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[70vh] overflow-y-auto rounded-2xl border p-2"
-        >
-          {term.trim().length < 2 ? (
-            <p className="text-muted-foreground px-3 py-3 text-sm">{t('search.minChars')}</p>
-          ) : items.length === 0 && !isFetching ? (
-            <p className="text-muted-foreground px-3 py-3 text-sm">
-              {t('search.noResults', { q: term.trim() })}
+        <div className="bg-popover shadow-lift animate-in fade-in-0 slide-in-from-top-1 absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[min(70dvh,calc(100dvh-9rem))] overflow-y-auto rounded-2xl border p-2">
+          {query.length < 2 || waiting || !online || (ready && (isError || items.length === 0)) ? (
+            <p role="status" className="text-muted-foreground px-3 py-2 text-sm wrap-anywhere">
+              {query.length < 2
+                ? t('search.minChars')
+                : waiting
+                  ? t('common.loading')
+                  : cached
+                    ? t('search.cached')
+                    : !online
+                      ? t('search.offline')
+                      : isError
+                        ? t('search.error')
+                        : t('search.noResults', { q: query })}
             </p>
-          ) : (
-            groups.map((g) => {
+          ) : null}
+          <div id={`${id}-list`} role="listbox" aria-label={t('search.suggestions')}>
+            {groups.map((g) => {
               const list = items.filter((s) => s.kind === g.key)
               if (!list.length) return null
               return (
-                <div key={g.key} className="mb-1">
-                  <p className="text-muted-foreground px-3 pt-2 pb-1 text-[0.7rem] font-semibold tracking-wider uppercase">
+                <div key={g.key} role="group" aria-labelledby={`${id}-${g.key}`} className="mb-1">
+                  <p
+                    id={`${id}-${g.key}`}
+                    className="text-muted-foreground px-3 pt-2 pb-1 text-[0.7rem] font-semibold tracking-wider uppercase"
+                  >
                     {g.label}
                   </p>
                   {list.map((s) => {
@@ -156,12 +190,14 @@ export function SearchBar({
                         id={`${id}-opt-${idx}`}
                         type="button"
                         role="option"
+                        tabIndex={-1}
+                        aria-disabled={!online}
                         aria-selected={idx === active}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => go(hrefOf(s))}
                         className={cn(
                           'flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-start text-sm transition',
-                          idx === active ? 'bg-muted' : 'hover:bg-muted/70',
+                          idx === active ? 'bg-muted' : online && 'hover:bg-muted/70',
                         )}
                       >
                         {s.kind === 'product' ? (
@@ -169,12 +205,19 @@ export function SearchBar({
                             <span className="bg-muted size-11 shrink-0 overflow-hidden rounded-lg">
                               <ProductImage src={s.imageUrl} alt="" />
                             </span>
-                            <span className="min-w-0 flex-1">
+                            <span className="min-w-0 flex-1 wrap-anywhere">
                               <span className="line-clamp-1 font-medium">{tr(s.label, locale)}</span>
-                              <span className="text-muted-foreground text-xs">{s.sku}</span>
-                            </span>
-                            <span className="shrink-0 font-semibold tabular-nums">
-                              {s.price == null ? t('product.priceOnRequest') : formatPrice(s.price, locale)}
+                              <span className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                                <bdi className="text-muted-foreground">{s.sku}</bdi>
+                                <span className="font-semibold tabular-nums">
+                                  {s.price == null
+                                    ? t('product.priceOnRequest')
+                                    : formatPrice(s.price, locale)}
+                                </span>
+                                <span className="text-muted-foreground">
+                                  {t(`stock.${s.stockState}`, { count: s.stock })}
+                                </span>
+                              </span>
                             </span>
                           </>
                         ) : (
@@ -186,7 +229,7 @@ export function SearchBar({
                                 <TagIcon className="size-4" />
                               )}
                             </span>
-                            <span className="font-medium">
+                            <span className="min-w-0 font-medium wrap-anywhere">
                               {s.kind === 'category' ? tr(s.label, locale) : s.label}
                             </span>
                           </>
@@ -196,15 +239,27 @@ export function SearchBar({
                   })}
                 </div>
               )
-            })
+            })}
+          </div>
+          {ready && online && isError && (
+            <button
+              type="button"
+              onClick={() => {
+                inputRef.current?.focus()
+                void refetch()
+              }}
+              className="hover:bg-muted min-h-11 rounded-xl px-3 py-2 text-sm font-semibold"
+            >
+              {t('common.retry')}
+            </button>
           )}
-          {term.trim().length >= 2 && (
+          {query.length >= 2 && (
             <button
               type="submit"
-              onMouseDown={(e) => e.preventDefault()}
-              className="text-primary hover:bg-primary/5 mt-1 w-full rounded-xl px-3 py-2.5 text-start text-sm font-semibold"
+              disabled={!online}
+              className="text-primary hover:bg-primary/5 mt-1 min-h-11 w-full rounded-xl px-3 py-2.5 text-start text-sm font-semibold wrap-anywhere"
             >
-              {t('search.seeAllResults', { q: term.trim() })}
+              {t('search.seeAllResults', { q: query })}
             </button>
           )}
         </div>

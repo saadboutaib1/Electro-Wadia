@@ -104,7 +104,7 @@ export interface AdminProduct extends Product {
   purchaseCost: number | null
 }
 
-export type ProductSort = 'newest' | 'price_asc' | 'price_desc' | 'popular' | 'name'
+export type ProductSort = 'relevance' | 'newest' | 'price_asc' | 'price_desc' | 'popular' | 'name'
 
 export interface ProductQuery {
   search?: string
@@ -154,6 +154,8 @@ export type SearchSuggestion =
       sku: string
       imageUrl: string | null
       price: number | null
+      stockState: StockState
+      stock: number
     }
   | { kind: 'category'; id: ID; slug: string; label: LocalizedText }
   | { kind: 'brand'; id: ID; slug: string; label: string }
@@ -429,6 +431,9 @@ export interface SiteSettings {
     city: string
     mapUrl: string | null
     logoUrl: string | null
+    logoDarkUrl: string | null
+    logoLightUrl: string | null
+    appIconUrl: string | null
     faviconUrl: string | null
     email: string | null
     /** Free text, e.g. "Lun–Sam : 9h–20h". `null` = not configured (hidden). */

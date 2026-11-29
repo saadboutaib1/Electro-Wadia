@@ -1,6 +1,12 @@
 # ELECTRO WADIA — Plan de projet & checklist
 
-_Dernière mise à jour : 28 novembre 2026_
+_Historical implementation and verification snapshot: 28 November 2026._
+
+## Development governance
+
+[AGENTS.md](AGENTS.md) defines the permanent development rules. See the [design system](docs/DESIGN_SYSTEM.md) and [development guidelines](docs/DEVELOPMENT_GUIDELINES.md) for implementation and verification. This plan records project history and pending work.
+
+The `design` workspace includes the official branding integration. The language selector and theme-toggle improvements are separate pending tasks. The evidence below records the earlier verification run and does not establish current production readiness or current Lighthouse scores.
 
 Légende : ✅ fait et vérifié · 🟡 fait, à valider par le propriétaire / avec le vrai backend · ⏳ phase ultérieure · 👤 action du propriétaire
 
@@ -85,7 +91,7 @@ Mesures Lighthouse réalisées sur le build local (`vite preview`) en mode démo
 
 ## Actions requises du propriétaire 👤
 
-1. Fournir logo officiel / visuels (`brand-assets`) et photos produits.
+1. Fournir les photos officielles des produits. Les logos officiels ont été fournis et sont conservés dans `public/branding/`.
 2. Renseigner horaires, e‑mail, lien Maps, réseaux sociaux.
 3. Définir villes et frais de livraison réels.
 4. Compléter et valider les pages légales (CGV, confidentialité — loi 09‑08/CNDP, retours/garantie, livraison).

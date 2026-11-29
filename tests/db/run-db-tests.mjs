@@ -91,6 +91,10 @@ await as('anon', null, async () => {
   ok(!('purchaseCost' in res.r.items[0]), 'public product JSON has no purchase cost')
   const s = await one(`select public.search_products('{"search": "sentrix camera"}') as r`)
   ok(s.r.total >= 1, `multi-word search works (${s.r.total} result)`)
+  const mixed = await one(`select public.search_products('{"search":"16GB أوربكس"}') as r`)
+  ok(mixed.r.items.some((p) => p.slug === 'orbix-probook-14-i7'), 'mixed Arabic and English capacity matches 16 Go')
+  const sku = await one(`select public.search_products('{"search":"demo-1007","pageSize":1}') as r`)
+  ok(sku.r.items[0]?.sku === 'DEMO-1007', 'exact SKU comes first before pagination')
   const ar = await one(`select public.search_products('{"search": "كاميرا"}') as r`)
   ok(ar.r.total >= 1, `Arabic search works (${ar.r.total} results)`)
   const cat = await one(`select public.search_products('{"categorySlug": "composants-informatiques"}') as r`)
@@ -357,6 +361,32 @@ await as('authenticated', STAFF, async () => {
 await as('anon', null, async () => {
   const draft = await db.query(`select * from public.products where slug = 'produit-test'`)
   ok(draft.rows.length === 0, 'draft products are invisible to the public')
+  const search = await one(`select public.search_products('{"search":"test-1"}') as r`)
+  ok(search.r.total === 0, 'public search excludes draft products')
+})
+await as('authenticated', STAFF, async () => {
+  const draft = await one(`select id, category_id from public.products where slug = 'produit-test'`)
+  await db.query(`select public.admin_save_product($1::jsonb)`, [
+    JSON.stringify({
+      id: draft.id,
+      categoryId: draft.category_id,
+      slug: 'produit-test',
+      sku: 'TEST-1',
+      name: { fr: 'Mémoire édition vérification' },
+      condition: 'new',
+      availabilityMode: 'auto',
+      price: 100,
+      stock: 4,
+      status: 'published',
+      specs: [{ key: 'capacity', label: { fr: 'Capacité' }, value: '64 Go' }],
+    }),
+  ])
+})
+await as('anon', null, async () => {
+  const updated = await one(`select public.search_products('{"search":"64GB verification"}') as r`)
+  ok(updated.r.items[0]?.sku === 'TEST-1', 'public search finds the newly published name and specification')
+  const old = await one(`select public.search_products('{"search":"32GB test-1"}') as r`)
+  ok(old.r.total === 0, 'public search drops the previous specification after editing')
 })
 
 console.log('\n── Super admin & outsider')

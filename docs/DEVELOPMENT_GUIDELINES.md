@@ -1,0 +1,73 @@
+# ELECTRO WADIA development guidelines
+
+Use [AGENTS.md](../AGENTS.md) for permanent rules and the [design system](DESIGN_SYSTEM.md) for UI decisions. This guide maps those rules to the current repository.
+
+## Architecture and code quality
+
+The application uses React 19, Vite 7, strict TypeScript, Tailwind CSS 4, Radix primitives, Lucide React, React Router 7, and TanStack Query 5. It uses React Hook Form and Zod for forms, i18next for translations, and Supabase PostgreSQL, Auth, and Storage in configured environments. Confirm dependency versions, the Node engine, and scripts in [package.json](../package.json).
+
+| Area                       | Existing implementation                                                                                                                                                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Routes and providers       | [src/app](../src/app) owns route composition, lazy loading, query, theme, direction, and toast providers. Public routes use `SiteLayout`. Admin routes load separately under `/admin`.                                                         |
+| UI and navigation          | [src/pages](../src/pages), [src/components](../src/components), and [src/admin](../src/admin) handle rendering and interaction.                                                                                                                |
+| State and business helpers | [src/features](../src/features) contains theme, cart, lists, WhatsApp, PWA, and UI state. [src/lib](../src/lib) contains shared formatting, pricing, localization, validation helpers, and other utilities.                                    |
+| Data access                | [src/hooks/queries.ts](../src/hooks/queries.ts) centralizes public queries and cache keys. [src/data/repository.ts](../src/data/repository.ts) defines contracts implemented by [demo](../src/data/demo) and [Supabase](../src/data/supabase). |
+| Settings and storage       | [src/config](../src/config) holds defaults and initial content. Types live in [src/types/domain.ts](../src/types/domain.ts). Versioned migrations and the development-only seed are in [supabase](../supabase).                                |
+| Build and publishing       | [scripts/postbuild.mjs](../scripts/postbuild.mjs) generates production SEO and security files and stamps the service worker. [public](../public) holds static and PWA assets.                                                                  |
+
+Keep UI, business rules, and data access separate. Reuse existing typed contracts, components, hooks, and utilities before introducing another layer. Use the `@/` alias and nearby naming conventions. Prefer explicit types and narrowing over `any`. Cover loading, empty, error, and success states. Preserve accessible feedback, remove unused imports, and keep actions functional. Follow the existing ESLint and Prettier configuration; fix errors at their source. Give any dependency or rewrite a concrete justification.
+
+## French and Arabic
+
+- Public copy belongs in [fr.ts](../src/i18n/locales/fr.ts) and [ar.ts](../src/i18n/locales/ar.ts). Admin-specific copy belongs in [admin-fr.ts](../src/i18n/locales/admin-fr.ts) and [admin-ar.ts](../src/i18n/locales/admin-ar.ts) under the lazy `admin` namespace. Preserve key parity and the typed resource setup in [src/i18n](../src/i18n).
+- Translate every new or changed interface string, including form labels, placeholders, validation, status and product labels, checkout messages, toasts, tooltips, empty and loading states, dialogs, and accessibility names. Use professional natural language in both locales. Keep original brand names, SKUs, product references, and technical identifiers.
+- French is the default and fallback. Arabic must ship with its own translations. The locale is read from supported `?lang=` values or `ew-lang` in local storage, and updates document `lang` and `dir`. Preserve the existing selector's French and Arabic labels (currently `FR` and `ع` in the pill) and localized accessible names.
+- Use `useTranslation`, `useLocale`, and [tr and localized helpers](../src/lib/localized.ts) for editable bilingual content. Reuse [formatters](../src/lib/format.ts), including space-grouped MAD prices (`DH` in French and `درهم` in Arabic), WhatsApp plain-text prices, and locale-aware dates and numbers. Check navigation and reload, LTR/RTL layout, long strings, direction-sensitive controls, and unchanged artwork orientation.
+
+## Commercial workflows and admin configuration
+
+Protect the catalog, filters, search, cart, favorites, comparison, checkout, cash on delivery, store pickup and in-store payment, WhatsApp ordering and communication, repair and installation quotes, authentication, order and inventory management, the dashboard, locale and theme switching, and offline/PWA behavior. Preserve API and data contracts. Design-only work may change presentation and must leave business behavior intact.
+
+Use existing settings and editor workflows for daily business content. Keep names, slogans, logos, favicon, contact numbers, active WhatsApp numbers and templates, address, hours, social links, delivery cities and fees, payment methods, theme colors, and SEO editable where appropriate. Reuse the catalog and content editors for products, categories, brands, promotions, specifications, prices, stock, banners, homepage visibility/order, bilingual commercial copy, repairs, and installation. Preserve existing saved values, respect role checks, and use [defaults and merge behavior](../src/config/default-settings.ts) for backward-compatible settings. Explain the need and obtain authorization if a feature needs schema or backend changes outside its requested scope.
+
+## Security, privacy, and SEO
+
+- Preserve Supabase RLS, authentication and authorization, staff and super-admin permissions, public/private data boundaries, and safe error handling. Use existing public-input validation and trusted RPCs. The server verifies prices, promotions, stock, and delivery fees. Preserve idempotency, order transitions, and stock reconciliation.
+- Validate uploads and preserve storage and media access controls. Keep editable content in the existing safe rendering pipeline. Avoid leaking customer details, private records, or secrets through logs, exports, caches, errors, or metadata.
+- Keep service-role credentials, tokens, passwords, private environment variables, `.env.local`, and production data out of Git. Use only appropriate public client configuration. Preserve demo isolation. Never import the fictional demo seed into production. In the current storefront the global demo banner is absent. Demo mode remains separate and must never transmit real orders.
+- Keep private admin and customer data out of the service worker cache. Preserve private-route exclusions, CSP, security headers, and admin `noindex`. See [security notes](SECURITY.md) for system details. The banner statement in those notes describes the earlier storefront.
+- Obtain explicit authorization before applying production migrations, modifying real production data, changing security policies, or performing destructive database operations.
+- Preserve titles, descriptions, canonical URLs, Open Graph metadata, valid structured data, sitemap, robots rules, multilingual metadata, meaningful product URLs, and semantic heading hierarchy. Reuse [Seo](../src/components/seo.tsx) and the production postbuild. Never invent reviews, ratings, certifications, guarantees, warranties, or commercial claims.
+
+## Performance and operating costs
+
+Preserve route splitting, deferred admin assets, query caching, and public PWA cache boundaries. Size and compress images, use responsive sources where needed, prioritize above-the-fold assets, and lazy-load noncritical media and modules. Reserve space to prevent layout shifts. Avoid unnecessary rerenders, redundant requests, and expensive queries. Prefer existing tools and native CSS, and test timing-sensitive changes on slower mobile connections. Report performance numbers or Lighthouse scores only when measured, with the relevant conditions.
+
+Keep ongoing costs low. Prefer existing Supabase and Cloudflare Pages infrastructure within applicable limits, WhatsApp click-to-chat, cash on delivery, and payment in store. Confirm current commercial-use terms and quotas before proposing a service. Present costs, limits, and alternatives first. Paid APIs, subscriptions, upgrades, gateways, and public deployments require explicit authorization. See the [deployment runbook](DEPLOYMENT.md) for environment setup and operational procedures.
+
+## Git and workflow
+
+1. Read the applicable [agent rules](../AGENTS.md). Check `git status --short --branch` and relevant diffs. Identify existing tracked and untracked work.
+2. Confirm scope and identify only the necessary files and checks. Implement clear small changes directly. Provide a brief plan for complex or risky work. Reuse installed dependencies and consult only the documentation needed.
+3. Work on the authorized branch. `main` is stable, `design` is for UI/UX, and additional branches require authorization. Preserve existing work. Branch switching, commits, pushes, merges into `main`, branch deletion, and destructive Git operations require authorization. Force-pushing and publishing the private repository are prohibited.
+4. Implement the requested change and cover relevant states, permissions, and regressions. For UI, verify the affected viewport range, both languages and text directions, both themes, and accessibility. Check the console for new errors.
+5. Review the final diff, scope, and branch. Report changes, main files, relevant UI checks, exact test outcomes, any limitations, and commit/push status when applicable.
+
+## Relevant checks
+
+Use the smallest set that covers the change. Shared UI and commerce, admin, or repository changes warrant broader regression checks. Verify external services only in an authorized environment.
+
+| Check                     | Repository command or approach                                                                                                                                                                                                                                                                                 |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local development         | `npm run dev`. Without Supabase configuration, use demo mode.                                                                                                                                                                                                                                                  |
+| TypeScript                | `npm run typecheck`.                                                                                                                                                                                                                                                                                           |
+| ESLint                    | `npm run lint`.                                                                                                                                                                                                                                                                                                |
+| Formatting                | `npm run format:check` for the repository, or `npx prettier --check <files>` for the changed files. Apply formatting only to relevant files.                                                                                                                                                                   |
+| Unit tests                | `npm test` with Vitest. Pass a relevant path after `--` for a targeted run.                                                                                                                                                                                                                                    |
+| Database integration      | `npm run test:db` with embedded PostgreSQL via PGlite. This exercises local migrations and permission/commerce checks.                                                                                                                                                                                         |
+| Standard automated checks | `npm run check` runs typecheck, lint, unit tests, and database tests.                                                                                                                                                                                                                                          |
+| Browser regressions       | `npm run test:e2e` runs the Playwright desktop and mobile projects in demo mode. Add `-- e2e/storefront.spec.ts` or `-- e2e/admin.spec.ts` for scope. Install Chromium with `npx playwright install chromium` only when needed. Check [playwright.config.ts](../playwright.config.ts) for Vite server details. |
+| Production verification   | `npm run build` includes TypeScript and the production postbuild. Use `npm run preview` to check the resulting `dist/` locally.                                                                                                                                                                                |
+| UI matrix                 | Use Playwright or an available browser to verify the widths in the [design system](DESIGN_SYSTEM.md), French LTR / Arabic RTL, light / dark, keyboard and touch operation, and affected behavior.                                                                                                              |
+
+A change is done when its requested behavior works, regressions are covered, and the final diff stays in scope on the authorized branch. For UI, this includes appropriate responsive coverage, both translations and directions, both themes, and accessibility. Record what actually ran and what remains unverified. Documentation-only changes normally require a link, accuracy, and diff review.

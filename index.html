@@ -8,10 +8,10 @@
       name="description"
       content="Vente d'ordinateurs portables, PC gaming, composants et accessoires, réparation informatique, caméras de surveillance et alarmes à Settat. Paiement à la livraison, commande via WhatsApp."
     />
-    <meta name="theme-color" content="#071323" />
+    <meta name="theme-color" content="#f5f7fb" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta property="og:site_name" content="ELECTRO WADIA" />
     <meta property="og:type" content="website" />
@@ -25,6 +25,8 @@
           var t = localStorage.getItem('ew-theme')
           var dark = t === 'dark' || ((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches)
           if (dark) document.documentElement.classList.add('dark')
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+          document.querySelector('meta[name="theme-color"]').content = dark ? '#080d16' : '#f5f7fb'
           var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ew-lang')
           if (l && l.indexOf('ar') === 0) {
             document.documentElement.lang = 'ar'

@@ -1,6 +1,7 @@
 import { AlertTriangleIcon, ShoppingBagIcon, Trash2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { BrandLogo } from '@/components/brand/logo'
 import { WhatsAppIcon } from '@/components/brand/social-icons'
 import { QuantityInput } from '@/components/product/product-bits'
 import { ProductImage } from '@/components/product/product-image'
@@ -101,6 +102,7 @@ export function CartDrawer() {
       <SheetContent side="end">
         <div className="border-b px-5 py-4 pe-14">
           <SheetTitle className="flex items-center gap-2">
+            <BrandLogo compact alt="" className="size-8" />
             {t('cart.title')}
             {c.count > 0 && (
               <span className="text-muted-foreground text-sm font-medium">

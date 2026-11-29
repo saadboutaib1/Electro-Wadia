@@ -1,6 +1,7 @@
 import { AlertTriangleIcon, ShoppingBagIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { BrandLogo } from '@/components/brand/logo'
 import { WhatsAppIcon } from '@/components/brand/social-icons'
 import { CartLineRow } from '@/components/layout/cart-drawer'
 import { PageHeader } from '@/components/layout/page-parts'
@@ -26,7 +27,11 @@ export default function CartPage() {
   return (
     <>
       <Seo title={t('cart.title')} noindex />
-      <PageHeader title={t('cart.title')} crumbs={[{ label: t('cart.title') }]} />
+      <PageHeader
+        title={t('cart.title')}
+        crumbs={[{ label: t('cart.title') }]}
+        actions={<BrandLogo compact alt="" />}
+      />
       <div className="container-page">
         {c.isEmpty ? (
           <EmptyState

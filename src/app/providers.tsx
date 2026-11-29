@@ -3,6 +3,7 @@ import { Direction } from 'radix-ui'
 import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Toaster } from 'sonner'
+import { BrandIcon } from '@/components/brand/logo'
 import { ThemeProvider, useTheme } from '@/features/theme/theme-provider'
 import { useSiteSettings } from '@/hooks/queries'
 import { useLocale } from '@/i18n'
@@ -34,8 +35,11 @@ function AppearanceApplier() {
     set('--brand-navy', appearance.navyColor)
   }, [appearance.primaryColor, appearance.accentColor, appearance.navyColor])
   useEffect(() => {
-    if (!general.faviconUrl) return
-    document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', general.faviconUrl)
+    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (!icon) return
+    icon.setAttribute('href', general.faviconUrl || '/favicon.ico')
+    if (general.faviconUrl) icon.removeAttribute('type')
+    else icon.setAttribute('type', 'image/x-icon')
   }, [general.faviconUrl])
   return null
 }
@@ -86,6 +90,7 @@ function ErrorFallback() {
   return (
     <div role="alert" className="grid min-h-dvh place-items-center p-6 text-center">
       <div>
+        <BrandIcon className="mx-auto mb-4 size-14" />
         <h1 className="text-xl font-bold">{t('errors.title')}</h1>
         <p className="text-muted-foreground mt-2">{t('errors.boundary')}</p>
         <button

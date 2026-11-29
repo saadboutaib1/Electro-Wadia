@@ -65,6 +65,26 @@ describe('catalog query engine', () => {
     expect(buildSuggestions(products, INITIAL_CATEGORIES, DEMO_BRANDS, 'c')).toEqual([])
   })
 
+  it('ranks an exact SKU before a popular description match and normalizes capacity units', () => {
+    const exact = products.find((p) => p.sku === 'DEMO-1007')!
+    const descriptionMatch = {
+      ...exact,
+      id: 'description-match',
+      sku: 'OTHER',
+      shortDescription: { fr: exact.sku, ar: null },
+      salesCount: exact.salesCount + 1000,
+    }
+    expect(
+      queryProducts([descriptionMatch, exact], INITIAL_CATEGORIES, DEMO_BRANDS, {
+        search: exact.sku.toLowerCase(),
+        pageSize: 1,
+      }).items[0]?.id,
+    ).toBe(exact.id)
+    expect(
+      queryProducts(products, INITIAL_CATEGORIES, DEMO_BRANDS, { search: '16GB أوربكس' }).items,
+    ).toEqual(expect.arrayContaining([expect.objectContaining({ slug: 'orbix-probook-14-i7' })]))
+  })
+
   it('round-trips filters through the URL', () => {
     const q = {
       search: 'pc',

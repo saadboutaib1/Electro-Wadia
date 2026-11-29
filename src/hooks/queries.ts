@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, onlineManager, useMutation, useQuery } from '@tanstack/react-query'
+import { useSyncExternalStore } from 'react'
 import { DEFAULT_SETTINGS } from '@/config/default-settings'
 import { getStorefront } from '@/data'
 import type { CheckoutInput, ContentPageSlug, ProductQuery, ServiceRequestInput } from '@/types/domain'
@@ -75,7 +76,8 @@ export const useProducts = (q: ProductQuery, enabled = true) =>
   useQuery({
     queryKey: qk.products(q),
     queryFn: async () => (await getStorefront()).listProducts(q),
-    placeholderData: keepPreviousData,
+    placeholderData: q.search ? undefined : keepPreviousData,
+    ...(q.search && { staleTime: 15_000, refetchOnWindowFocus: true, refetchOnReconnect: 'always' }),
     enabled,
   })
 
@@ -100,14 +102,19 @@ export const useProductsByIds = (ids: string[]) =>
     placeholderData: keepPreviousData,
   })
 
-export const useSuggestions = (term: string) =>
+export const useSuggestions = (term: string, enabled: boolean) =>
   useQuery({
     queryKey: qk.suggestions(term),
     queryFn: async () => (await getStorefront()).searchSuggestions(term),
-    enabled: term.trim().length >= 2,
-    staleTime: 60_000,
-    placeholderData: keepPreviousData,
+    enabled: enabled && term.trim().length >= 2,
+    staleTime: 15_000,
+    retry: 1,
+    refetchOnReconnect: 'always',
   })
+
+const subscribeToConnection = (listener: () => void) => onlineManager.subscribe(listener)
+const isOnline = () => onlineManager.isOnline()
+export const useOnline = () => useSyncExternalStore(subscribeToConnection, isOnline, () => true)
 
 export const useBanners = () =>
   useQuery({

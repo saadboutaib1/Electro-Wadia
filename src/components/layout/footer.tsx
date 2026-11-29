@@ -2,7 +2,7 @@ import { ClockIcon, MapPinIcon, PhoneIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Logo } from '@/components/brand/logo'
+import { BrandLogo } from '@/components/brand/logo'
 import {
   FacebookIcon,
   InstagramIcon,
@@ -19,13 +19,13 @@ import { formatMoroccanPhone, telHref } from '@/lib/phone'
 function Col({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h2 className="mb-4 text-sm font-semibold tracking-wide text-white">{title}</h2>
-      <ul className="grid gap-2.5 text-sm text-white/65">{children}</ul>
+      <h2 className="mb-4 text-base font-bold">{title}</h2>
+      <ul className="text-muted-foreground grid gap-3 text-sm leading-relaxed">{children}</ul>
     </div>
   )
 }
 
-const linkCls = 'transition-colors hover:text-white'
+const linkCls = 'transition-colors hover:text-primary'
 
 const HELP_LINKS = [
   ['/services/reparation', 'nav.repair'],
@@ -54,16 +54,16 @@ export function Footer() {
   ].filter((x) => x.url)
 
   return (
-    <footer className="bg-navy mt-16 text-white dark:bg-[#030a14]">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <footer className="storefront-footer text-foreground mt-16 border-t sm:mt-24">
+      <div className="container-page grid gap-8 py-10 sm:grid-cols-2 sm:gap-10 sm:py-16 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <Logo inverted />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
+          <BrandLogo homeLink />
+          <p className="text-muted-foreground mt-5 max-w-sm text-base leading-relaxed">
             {tr(s.general.description, locale)}
           </p>
           {(social.length > 0 || wa.contactUrl || s.social.other.length > 0) && (
             <div className="mt-5">
-              <p className="mb-2.5 text-xs font-semibold tracking-wider text-white/50 uppercase">
+              <p className="text-muted-foreground mb-2.5 text-xs font-semibold tracking-wider uppercase">
                 {t('footer.followUs')}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -73,7 +73,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="WhatsApp"
-                    className="hover:bg-whatsapp grid size-10 place-items-center rounded-xl bg-white/8 transition"
+                    className="bg-muted hover:bg-whatsapp hover:text-whatsapp-foreground grid size-11 place-items-center rounded-xl transition-colors"
                   >
                     <WhatsAppIcon className="size-5" />
                   </a>
@@ -85,7 +85,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="hover:bg-primary grid size-10 place-items-center rounded-xl bg-white/8 transition"
+                    className="bg-muted hover:bg-primary hover:text-primary-foreground grid size-11 place-items-center rounded-xl transition-colors"
                   >
                     <Icon className="size-5" />
                   </a>
@@ -96,7 +96,7 @@ export function Footer() {
                     href={o.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:bg-primary inline-flex h-10 items-center rounded-xl bg-white/8 px-3 text-xs font-semibold transition"
+                    className="bg-muted hover:bg-primary hover:text-primary-foreground inline-flex min-h-11 max-w-full items-center rounded-xl px-3 text-xs font-semibold wrap-anywhere transition-colors"
                   >
                     {o.label}
                   </a>
@@ -138,13 +138,13 @@ export function Footer() {
           {s.contact.phones.map((p) => (
             <li key={p.id}>
               <a href={telHref(p.number)} className={`${linkCls} inline-flex items-center gap-2.5`} dir="ltr">
-                <PhoneIcon className="text-cyan size-4" />
+                <PhoneIcon className="text-primary size-4" />
                 {formatMoroccanPhone(p.number)}
               </a>
             </li>
           ))}
           <li className="flex items-start gap-2.5">
-            <MapPinIcon className="text-cyan mt-0.5 size-4 shrink-0" />
+            <MapPinIcon className="text-primary mt-0.5 size-4 shrink-0" />
             {s.general.mapUrl ? (
               <a href={s.general.mapUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>
                 {tr(s.general.address, locale)}
@@ -155,18 +155,18 @@ export function Footer() {
           </li>
           {s.general.hours && (
             <li className="flex items-start gap-2.5">
-              <ClockIcon className="text-cyan mt-0.5 size-4 shrink-0" />
+              <ClockIcon className="text-primary mt-0.5 size-4 shrink-0" />
               <span className="whitespace-pre-line">{tr(s.general.hours, locale)}</span>
             </li>
           )}
-          <li className="mt-2 rounded-xl border border-white/10 bg-white/5 p-3 text-xs leading-relaxed">
-            <span className="mb-1 block font-semibold text-white">{t('footer.payment')}</span>
+          <li className="bg-muted mt-2 rounded-xl border p-3 text-xs leading-relaxed">
+            <span className="text-foreground mb-1 block font-semibold">{t('footer.payment')}</span>
             {t('footer.paymentText')}
           </li>
         </Col>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-page flex flex-col items-center justify-between gap-2 py-5 pb-24 text-xs text-white/50 sm:flex-row lg:pb-5">
+      <div className="border-t">
+        <div className="container-page text-muted-foreground flex flex-col items-center justify-between gap-2 py-5 pb-24 text-xs sm:flex-row lg:pb-5">
           <p>
             © {year} {s.general.businessName}. {t('footer.rights')}
           </p>
