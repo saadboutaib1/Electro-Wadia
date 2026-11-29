@@ -2,9 +2,8 @@ import { Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation } from 'react-router'
 import { PageLoader } from '@/components/ui/feedback'
-import { AnnouncementBar } from './announcement-bar'
 import { CartDrawer } from './cart-drawer'
-import { BottomNav, CompareBar, DemoBanner, WhatsAppFloat } from './floating'
+import { BottomNav, CompareBar, WhatsAppFloat } from './floating'
 import { Footer } from './footer'
 import { Header } from './header'
 
@@ -28,8 +27,6 @@ export function SiteLayout() {
         {t('common.skipToContent')}
       </a>
       <ScrollRestore />
-      <DemoBanner />
-      <AnnouncementBar />
       <Header />
       {/* min-h keeps the footer below the fold while lazy pages load (no layout shift). */}
       <main id="main" className="min-h-dvh flex-1 pb-20 lg:pb-0">
